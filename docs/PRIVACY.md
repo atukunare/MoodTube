@@ -1,6 +1,6 @@
 # MoodTube Privacy Policy / 개인정보처리방침 / 隐私政策
 
-_Last updated: 2026-07-10_
+_Last updated: 2026-08-10_
 
 MoodTube is a mood-based music discovery app that helps you find long music
 playlists on YouTube. This policy explains what data the app handles.
@@ -24,6 +24,9 @@ sell your personal information for its own purposes, and uses no analytics SDK.
 and not sent to us:
 - App settings (language, theme).
 - Your saved playlists (YouTube video references only — titles, IDs, metadata).
+- Recent play history and weekly mood aggregates (YouTube video references and
+  mood labels only — used to show “Recently played” and “Your moods this week”
+  on the home screen).
 
 **Advertising (Google AdMob).** MoodTube shows ads using **Google AdMob**. To
 serve and measure ads, Google may collect and process device information and
@@ -57,6 +60,7 @@ cache YouTube audio or video. Thumbnail images load from YouTube's servers.
 당사로 전송되지 않습니다:
 - 앱 설정(언어, 테마)
 - 저장한 플레이리스트(YouTube 영상 참조 정보 — 제목/ID/메타데이터)
+- 최근 재생 기록 및 주간 무드 집계(YouTube 영상 참조·무드 라벨만 — 홈의 “최근 재생”·“이번 주 나의 무드” 표시용)
 
 **광고(Google AdMob).** MoodTube는 **Google AdMob**으로 광고를 표시합니다. 광고 게재·측정을
 위해 Google이 기기 정보 및 식별자(**광고 ID, AD_ID**)와 사용 데이터를 수집·처리할 수 있으며,
@@ -87,6 +91,7 @@ YouTube 오디오/영상을 다운로드·추출·캐시하지 않습니다. 썸
 **仅保存在你设备上的数据。** 以下内容仅本地保存（`shared_preferences`），不会发送给我们：
 - 应用设置（语言、主题）
 - 你保存的播放列表（仅 YouTube 视频引用：标题/ID/元数据）
+- 最近播放记录与本周心情汇总（仅 YouTube 视频引用与心情标签 — 用于首页“最近播放”和“本周心情分布”）
 
 **广告（Google AdMob）。** MoodTube 使用 **Google AdMob** 展示广告。为投放和衡量广告，Google
 可能会收集并处理设备信息与标识符（包括**广告 ID，AD_ID**）以及使用数据。在需要同意的地区

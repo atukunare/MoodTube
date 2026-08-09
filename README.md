@@ -29,6 +29,8 @@ More assets: [marketing/README.md](marketing/README.md)
 
 - **Mood dial** — spin the spectrum dial to pick how you feel
 - **Smart picks** — long playlists ranked by mood, views, and duration
+- **Recent plays** — replay what you listened to recently (local history)
+- **Weekly mood report** — see your mood mix for the past 7 days
 - **Explore search** — free-text search with offline catalog fallback
 - **Library** — bookmark favorites locally
 - **3 languages** — English, Korean, Chinese (Simplified)
@@ -68,6 +70,7 @@ lib/
   services/          YouTube search, scoring
   screens/           Home, Explore, Library, Player, Settings
   widgets/           Mood dial, navigation, cards
+  models/            VideoItem, MoodPreset, PlayHistoryEntry
   data/              Offline mock catalog
   ads/               AdMob (mobile) / stub (web)
 docs/                Privacy, AdMob guide, development reference

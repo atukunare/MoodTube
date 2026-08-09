@@ -65,6 +65,14 @@ Scope: search and edit within this project folder unless an external path is exp
 - 일일 API 상한: `kDailyApiSearchLimit` = 12 (기기당). Explore 검색은 **검색 1회**만 API를 쓰고 스포트라이트는 오프라인 카탈로그를 사용합니다.
 - 재생 오류 시: 큐가 있으면 블랙리스트 후 다음 트랙 자동 스킵(홈/탐색/보관함/Scapetune 배너).
 
+## 재생 히스토리 · 주간 무드 (v0.3.6)
+
+- 재생 시작 시 `PlayHistoryEntry`(VideoItem + `playedAt` + `moodId`)를 `shared_preferences`에 저장 (최대 50).
+- 모델: `lib/models/play_history_entry.dart`. 상태 API: `playHistory` / `recentPlays` / `weeklyMoodDistribution`.
+- 홈 UI: **최근 재생** 가로 스크롤, **이번 주 나의 무드** 분포 바(최근 7일 재생 ≥ 3회일 때만).
+- moodId는 다이얼/결과에서 넘기고, 없으면 `lastSearchText` 또는 제목·태그로 `matchMood`.
+- 서버 전송 없음 — 기기 로컬만.
+
 ## YouTube API 키
 
 소스에 포함하지 않습니다. 빌드 시 주입:
