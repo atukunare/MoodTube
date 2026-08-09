@@ -103,6 +103,17 @@ class AppText {
   // Home Smart Picks subtitle after a search — never show the raw query text.
   String smartPicksBasedOn(String moodName) => _pick(
       "'$moodName' 무드 기준 추천", "Based on your '$moodName' mood", "基于'$moodName'心情的推荐");
+  String get recentPlays => _pick('최근 재생', 'Recently played', '最近播放');
+  String get recentPlaysSubtitle => _pick('어제 들었던 음악, 다시 듣기',
+      'Pick up where you left off', '接着听你最近播放的音乐');
+  String get weeklyMoodReport =>
+      _pick('이번 주 나의 무드', 'Your moods this week', '本周心情分布');
+  String get weeklyMoodReportSubtitle => _pick('최근 7일 재생 기준으로 본 분위기',
+      'Based on what you played in the last 7 days', '基于近7天播放的心情分布');
+  String weeklyPlayCountLabel(int count) => _pick(
+      '재생 $count회', '$count plays', '播放 $count 次');
+  String get weeklyMoodEmpty => _pick('음악을 들으면 여기에 무드 분포가 쌓여요.',
+      'Play a few tracks and your mood mix will appear here.', '多听几首后，这里会显示心情分布。');
   // Eyebrow label for the full-width Scapetune banner under the mood grid.
   String get todaysChannelPick =>
       _pick('오늘의 채널 픽', "Today's channel pick", '今日频道精选');

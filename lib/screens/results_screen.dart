@@ -93,8 +93,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
               const SizedBox(height: 20),
             ];
             for (var i = 0; i < results.length; i++) {
-              children.add(
-                  VideoResultCard(item: results[i], queue: results));
+              children.add(VideoResultCard(
+                  item: results[i],
+                  queue: results,
+                  moodId: widget.mood.id));
               // Native ad after the 4th result (index 3) — natural mid-list slot.
               if (i == 3) children.add(ads.resultsListAd());
             }
@@ -142,10 +144,12 @@ class ThumbnailFallback extends StatelessWidget {
 }
 
 class VideoResultCard extends StatelessWidget {
-  const VideoResultCard({super.key, required this.item, this.queue});
+  const VideoResultCard(
+      {super.key, required this.item, this.queue, this.moodId});
 
   final VideoItem item;
   final List<VideoItem>? queue;
+  final String? moodId;
 
   @override
   Widget build(BuildContext context) {
@@ -212,9 +216,8 @@ class VideoResultCard extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: () {
                       final playQueue = queue ?? [item];
-                      context
-                          .read<MoodTubeState>()
-                          .startPlayback(item, queue: playQueue);
+                      context.read<MoodTubeState>().startPlayback(item,
+                          queue: playQueue, moodId: moodId);
                       Navigator.of(context).push(MaterialPageRoute(
                           builder: (_) =>
                               PlayerScreen(item: item, queue: playQueue)));

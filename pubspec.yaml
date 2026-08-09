@@ -1,7 +1,7 @@
 name: moodtube
 description: "MoodTube - Find long YouTube music playlists by mood"
 publish_to: "none"
-version: 0.3.5+7
+version: 0.3.6+8
 license: MIT
 
 environment:
@@ -22,6 +22,7 @@ dependencies:
   cached_network_image: ^3.4.1
   connectivity_plus: ^6.1.4
   package_info_plus: ^8.1.2
+  in_app_review: ^2.0.12
 
 dev_dependencies:
   flutter_test:

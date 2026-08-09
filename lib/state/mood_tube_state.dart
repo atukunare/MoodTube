@@ -1,14 +1,24 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:moodtube/data/mock_catalog.dart';
 import 'package:moodtube/models/mood_preset.dart';
+import 'package:moodtube/models/play_history_entry.dart';
 import 'package:moodtube/models/video_item.dart';
 import 'package:moodtube/services/search_service.dart';
+
+/// 인앱 리뷰: 보관함 저장 3회째에 1회만 요청 (Google Play In-App Review 제한 준수)
+const String _kReviewSaveCountKey = 'review_save_count';
+const String _kReviewRequestedKey = 'review_requested';
+const int _kReviewSaveThreshold = 3;
+const String _kPlayHistoryKey = 'playHistory';
+const int _kPlayHistoryLimit = 50;
 
 class MoodTubeState extends ChangeNotifier {
   final YouTubeSearchService searchService = YouTubeSearchService();
@@ -18,6 +28,7 @@ class MoodTubeState extends ChangeNotifier {
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
   List<VideoItem> _lastSearchResults = [];
   VideoItem? currentPlaying;
+
   /// When true, [PlayerScreen] owns the YouTube controller — Shell must not
   /// create a mini-player controller (avoids dual-audio overlap).
   bool fullPlayerActive = false;
@@ -40,12 +51,51 @@ class MoodTubeState extends ChangeNotifier {
   String badgeVariant = 'A';
   int _miniPlayerResumeToken = 0;
   final Set<String> _blacklistedVideoIds = {};
+  final List<PlayHistoryEntry> _playHistory = [];
 
   List<VideoItem> get saved => List.unmodifiable(_saved);
   List<VideoItem> get playQueue => List.unmodifiable(_playQueue);
   int get playQueueIndex => _playQueueIndex;
   int get miniPlayerResumeToken => _miniPlayerResumeToken;
   List<String> get blacklistedVideoIds => _blacklistedVideoIds.toList();
+  List<PlayHistoryEntry> get playHistory => List.unmodifiable(_playHistory);
+
+  /// Unique recent plays for the home strip (newest first, de-duped by video).
+  List<PlayHistoryEntry> get recentPlays {
+    final seen = <String>{};
+    final result = <PlayHistoryEntry>[];
+    for (final entry in _playHistory) {
+      if (!seen.add(entry.item.videoId)) continue;
+      if (isBlacklisted(entry.item.videoId)) continue;
+      result.add(entry);
+      if (result.length >= 12) break;
+    }
+    return result;
+  }
+
+  /// Mood distribution from plays in the last 7 days (sorted by count desc).
+  List<WeeklyMoodShare> get weeklyMoodDistribution {
+    final cutoff = DateTime.now().subtract(const Duration(days: 7));
+    final counts = <String, int>{};
+    for (final entry in _playHistory) {
+      if (entry.playedAt.isBefore(cutoff)) continue;
+      counts[entry.moodId] = (counts[entry.moodId] ?? 0) + 1;
+    }
+    final total = counts.values.fold<int>(0, (sum, n) => sum + n);
+    if (total == 0) return const [];
+    final shares = counts.entries
+        .map((e) => WeeklyMoodShare(
+              moodId: e.key,
+              count: e.value,
+              fraction: e.value / total,
+            ))
+        .toList()
+      ..sort((a, b) => b.count.compareTo(a.count));
+    return shares;
+  }
+
+  int get weeklyPlayCount => weeklyMoodDistribution.fold<int>(
+      0, (sum, share) => sum + share.count);
 
   bool isBlacklisted(String videoId) => _blacklistedVideoIds.contains(videoId);
 
@@ -131,7 +181,8 @@ class MoodTubeState extends ChangeNotifier {
   }
 
   /// Start playback with an optional skip-queue (used when a video errors).
-  void startPlayback(VideoItem item, {List<VideoItem>? queue}) {
+  void startPlayback(VideoItem item,
+      {List<VideoItem>? queue, String? moodId}) {
     if (queue != null && queue.isNotEmpty) {
       _playQueue = List<VideoItem>.from(queue);
       final idx = _playQueue.indexWhere((v) => v.videoId == item.videoId);
@@ -143,6 +194,7 @@ class MoodTubeState extends ChangeNotifier {
       currentPlaying = item;
     }
     notifyListeners();
+    unawaited(_recordPlay(currentPlaying!, moodId: moodId));
   }
 
   /// Advance past the current (usually blacklisted) track. Returns null if none.
@@ -153,6 +205,7 @@ class MoodTubeState extends ChangeNotifier {
       _playQueueIndex = i;
       currentPlaying = next;
       notifyListeners();
+      unawaited(_recordPlay(next));
       return next;
     }
     return null;
@@ -206,6 +259,9 @@ class MoodTubeState extends ChangeNotifier {
     _blacklistedVideoIds
       ..clear()
       ..addAll(prefs.getStringList('blacklistedVideoIds') ?? []);
+    _playHistory
+      ..clear()
+      ..addAll(_decodePlayHistory(prefs.getStringList(_kPlayHistoryKey)));
     var bv = prefs.getString('badgeVariant');
     if (bv == null) {
       bv = Random().nextBool() ? 'A' : 'B';
@@ -269,9 +325,29 @@ class MoodTubeState extends ChangeNotifier {
       _saved.removeWhere((savedItem) => savedItem.videoId == item.videoId);
     } else {
       _saved.insert(0, item);
+      _maybeRequestReview();
     }
     await _persistSaved();
     notifyListeners();
+  }
+
+  /// 보관함에 저장할 때마다 카운트를 올리고, 3회째에 인앱 리뷰를 1회 요청한다.
+  /// Google Play 정책상 요청 횟수가 제한되므로 반드시 1회만 요청해야 한다.
+  Future<void> _maybeRequestReview() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_kReviewRequestedKey) ?? false) return;
+      final count = (prefs.getInt(_kReviewSaveCountKey) ?? 0) + 1;
+      await prefs.setInt(_kReviewSaveCountKey, count);
+      if (count < _kReviewSaveThreshold) return;
+      final review = InAppReview.instance;
+      final available = await review.isAvailable();
+      if (!available) return;
+      await review.requestReview();
+      await prefs.setBool(_kReviewRequestedKey, true);
+    } catch (_) {
+      // 리뷰 요청 실패는 사용자 흐름을 방해하지 않는다.
+    }
   }
 
   Future<void> addRecentSearch(String query) async {
@@ -414,6 +490,50 @@ class MoodTubeState extends ChangeNotifier {
     );
   }
 
+  String _resolveMoodId(VideoItem item, String? moodId) {
+    if (moodId != null && moodId.isNotEmpty) return moodId;
+    if (lastSearchText.isNotEmpty) return matchMood(lastSearchText).id;
+    return matchMood('${item.title} ${item.tags.join(' ')}').id;
+  }
+
+  Future<void> _recordPlay(VideoItem item, {String? moodId}) async {
+    final resolvedMood = _resolveMoodId(item, moodId);
+    final entry = PlayHistoryEntry(
+      item: item,
+      playedAt: DateTime.now(),
+      moodId: resolvedMood,
+    );
+    // Drop an immediate duplicate of the same video at the head (re-taps).
+    if (_playHistory.isNotEmpty &&
+        _playHistory.first.item.videoId == item.videoId) {
+      _playHistory.removeAt(0);
+    }
+    _playHistory.insert(0, entry);
+    while (_playHistory.length > _kPlayHistoryLimit) {
+      _playHistory.removeLast();
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _kPlayHistoryKey,
+      _playHistory.map((e) => jsonEncode(e.toJson())).toList(),
+    );
+    notifyListeners();
+  }
+
+  List<PlayHistoryEntry> _decodePlayHistory(List<String>? raw) {
+    if (raw == null || raw.isEmpty) return [];
+    final entries = <PlayHistoryEntry>[];
+    for (final row in raw) {
+      try {
+        entries.add(PlayHistoryEntry.fromJson(
+            jsonDecode(row) as Map<String, dynamic>));
+      } catch (_) {
+        // Skip corrupt rows.
+      }
+    }
+    return entries;
+  }
+
   // ── v0.1.3: Local tracking ──
   static const String _trackingKey = 'moodtube_tracking';
 
@@ -423,8 +543,8 @@ class MoodTubeState extends ChangeNotifier {
     if (raw == null || raw.isEmpty) return {};
     try {
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      return decoded.map(
-          (k, v) => MapEntry(k, (v as Map<String, dynamic>).cast<String, dynamic>()));
+      return decoded.map((k, v) =>
+          MapEntry(k, (v as Map<String, dynamic>).cast<String, dynamic>()));
     } catch (_) {
       return {};
     }
@@ -452,15 +572,17 @@ class MoodTubeState extends ChangeNotifier {
     if (channelTitle != 'Scapetune') return;
     final data = await _loadTracking();
     final now = DateTime.now().toIso8601String();
-    final record = data.putIfAbsent(videoId, () => {
-      'videoId': videoId,
-      'channel': channelTitle,
-      'impressions': 0,
-      'clicks': 0,
-      'ctr': 0.0,
-      'lastImpression': now,
-      'source': source,
-    });
+    final record = data.putIfAbsent(
+        videoId,
+        () => {
+              'videoId': videoId,
+              'channel': channelTitle,
+              'impressions': 0,
+              'clicks': 0,
+              'ctr': 0.0,
+              'lastImpression': now,
+              'source': source,
+            });
     record['impressions'] = (record['impressions'] as int) + 1;
     record['lastImpression'] = now;
     final clicks = record['clicks'] as int;
@@ -474,15 +596,17 @@ class MoodTubeState extends ChangeNotifier {
     if (channelTitle != 'Scapetune') return;
     final data = await _loadTracking();
     final now = DateTime.now().toIso8601String();
-    final record = data.putIfAbsent(videoId, () => {
-      'videoId': videoId,
-      'channel': channelTitle,
-      'impressions': 0,
-      'clicks': 0,
-      'ctr': 0.0,
-      'lastImpression': now,
-      'source': source,
-    });
+    final record = data.putIfAbsent(
+        videoId,
+        () => {
+              'videoId': videoId,
+              'channel': channelTitle,
+              'impressions': 0,
+              'clicks': 0,
+              'ctr': 0.0,
+              'lastImpression': now,
+              'source': source,
+            });
     record['clicks'] = (record['clicks'] as int) + 1;
     record['lastImpression'] = now;
     final clicks = record['clicks'] as int;

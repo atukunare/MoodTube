@@ -87,7 +87,7 @@ class _MoodDialSheetState extends State<MoodDialSheet> {
       final results = await state.searchMoodAndRemember(mood);
       if (!mounted || results.isEmpty) return;
       final item = results.first;
-      state.startPlayback(item, queue: results);
+      state.startPlayback(item, queue: results, moodId: mood.id);
       final navigator = Navigator.of(context);
       navigator.pop();
       navigator.push(MaterialPageRoute(

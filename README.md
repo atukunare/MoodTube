@@ -87,7 +87,7 @@ marketing/           Screenshots & store graphics
 
 ## Status
 
-Google Play release **v0.3.5+7** (2026-08). AdMob + UMP consent. See [CHANGELOG.md](CHANGELOG.md) for details.
+Google Play release **v0.3.6+8** (2026-08). Recent plays + weekly mood report. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 Privacy policy: [legitstudio.cc/moodtube/privacy](https://legitstudio.cc/moodtube/privacy)
 

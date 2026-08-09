@@ -8,6 +8,7 @@ import 'package:moodtube/ads/ads.dart' as ads;
 import 'package:moodtube/data/mock_catalog.dart';
 import 'package:moodtube/l10n/app_text.dart';
 import 'package:moodtube/models/mood_preset.dart';
+import 'package:moodtube/models/play_history_entry.dart';
 import 'package:moodtube/models/video_item.dart';
 import 'package:moodtube/screens/player_screen.dart';
 import 'package:moodtube/screens/results_screen.dart';
@@ -157,6 +158,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 30),
+                if (state.weeklyPlayCount >= 3) ...[
+                  _WeeklyMoodReport(
+                      shares: state.weeklyMoodDistribution,
+                      playCount: state.weeklyPlayCount),
+                  const SizedBox(height: 30),
+                ],
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -211,6 +218,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   // sponsored slot after the 3rd pick (renders nothing until
                   // an ad loads; always nothing on web)
                   if (i == 2) ads.smartPickAd(),
+                ],
+                if (state.recentPlays.isNotEmpty) ...[
+                  const SizedBox(height: 30),
+                  _RecentPlaysSection(entries: state.recentPlays),
                 ],
                 const SizedBox(height: 30),
                 Row(
@@ -269,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final results = await state.searchMoodAndRemember(mood);
       if (!mounted || results.isEmpty) return;
       final item = results.first;
-      state.startPlayback(item, queue: results);
+      state.startPlayback(item, queue: results, moodId: mood.id);
       Navigator.of(context).push(MaterialPageRoute(
           builder: (_) => PlayerScreen(item: item, queue: results)));
     } finally {
@@ -855,6 +866,210 @@ class _ScapetuneBanner extends StatelessWidget {
                 child: const Icon(Icons.play_arrow_rounded,
                     color: Colors.white, size: 24),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeeklyMoodReport extends StatelessWidget {
+  const _WeeklyMoodReport(
+      {required this.shares, required this.playCount});
+
+  final List<WeeklyMoodShare> shares;
+  final int playCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final top = shares.take(4).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(text.weeklyMoodReport,
+            style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.6,
+                color: DesignTokens.ink)),
+        const SizedBox(height: 3),
+        Text(
+          '${text.weeklyMoodReportSubtitle} · ${text.weeklyPlayCountLabel(playCount)}',
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              color: DesignTokens.muted),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          decoration: auroraPanelDecoration(
+              color: DesignTokens.panel, shadow: DesignTokens.cardShadow),
+          child: Column(
+            children: [
+              for (var i = 0; i < top.length; i++) ...[
+                if (i > 0) const SizedBox(height: 10),
+                _MoodShareRow(
+                  share: top[i],
+                  color: DesignTokens.moodColor(i),
+                  label: text.moodName(top[i].moodId),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MoodShareRow extends StatelessWidget {
+  const _MoodShareRow(
+      {required this.share, required this.color, required this.label});
+
+  final WeeklyMoodShare share;
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 88,
+          child: Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: DesignTokens.ink)),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: share.fraction.clamp(0.05, 1.0),
+              minHeight: 8,
+              backgroundColor: DesignTokens.panelAlt,
+              color: color,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text('${(share.fraction * 100).round()}%',
+            style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: DesignTokens.muted)),
+      ],
+    );
+  }
+}
+
+class _RecentPlaysSection extends StatelessWidget {
+  const _RecentPlaysSection({required this.entries});
+
+  final List<PlayHistoryEntry> entries;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(text.recentPlays,
+            style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.6,
+                color: DesignTokens.ink)),
+        const SizedBox(height: 3),
+        Text(text.recentPlaysSubtitle,
+            style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w500,
+                color: DesignTokens.muted)),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: 148,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: entries.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final entry = entries[index];
+              return _RecentPlayTile(
+                entry: entry,
+                queue: entries.map((e) => e.item).toList(),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RecentPlayTile extends StatelessWidget {
+  const _RecentPlayTile({required this.entry, required this.queue});
+
+  final PlayHistoryEntry entry;
+  final List<VideoItem> queue;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    return SizedBox(
+      width: 132,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            final state = context.read<MoodTubeState>();
+            state.startPlayback(entry.item,
+                queue: queue, moodId: entry.moodId);
+            Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) =>
+                    PlayerScreen(item: entry.item, queue: queue)));
+          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: AspectRatio(
+                  aspectRatio: 16 / 10,
+                  child: CachedNetworkImage(
+                    imageUrl: entry.item.thumbnailUrl,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, __, ___) => const ThumbnailFallback(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(entry.item.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      height: 1.2,
+                      fontWeight: FontWeight.w800,
+                      color: DesignTokens.ink)),
+              const SizedBox(height: 2),
+              Text(text.moodName(entry.moodId),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: DesignTokens.muted)),
             ],
           ),
         ),

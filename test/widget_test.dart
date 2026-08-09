@@ -161,6 +161,45 @@ void main() {
     expect(state.advanceToNextInQueue(), isNull);
   });
 
+  test('play history records mood and builds weekly distribution', () async {
+    SharedPreferences.setMockInitialValues({});
+    final state = MoodTubeState();
+    await state.load();
+    const study = VideoItem(
+      videoId: 'hist-1',
+      title: 'Study mix',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 1000,
+      publishedText: '1년 전',
+      tags: ['공부'],
+      score: 90,
+    );
+    const cafe = VideoItem(
+      videoId: 'hist-2',
+      title: 'Cafe jazz',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 1000,
+      publishedText: '1년 전',
+      tags: ['카페'],
+      score: 80,
+    );
+    state.startPlayback(study, moodId: 'study_work');
+    await Future<void>.delayed(Duration.zero);
+    state.startPlayback(cafe, moodId: 'cafe_jazz');
+    await Future<void>.delayed(Duration.zero);
+    state.startPlayback(study, moodId: 'study_work');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(state.playHistory.length, greaterThanOrEqualTo(2));
+    expect(state.recentPlays.first.item.videoId, 'hist-1');
+    expect(state.weeklyPlayCount, greaterThanOrEqualTo(3));
+    final top = state.weeklyMoodDistribution.first;
+    expect(top.moodId, 'study_work');
+    expect(top.count, greaterThanOrEqualTo(2));
+  });
+
   test('full player flag clears with clearCurrentPlaying', () {
     const item = VideoItem(
       videoId: 'x',
