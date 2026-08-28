@@ -261,8 +261,8 @@ void main() {
   });
 
   test('scapetune spotlight queue skips blacklisted ids', () {
-    final queue = scapetuneSpotlightQueue(
-        isBlacklisted: (id) => id == 'DMgcQptIbMc');
+    final queue =
+        scapetuneSpotlightQueue(isBlacklisted: (id) => id == 'DMgcQptIbMc');
     expect(queue, isNotEmpty);
     expect(queue.any((v) => v.videoId == 'DMgcQptIbMc'), isFalse);
   });
@@ -343,5 +343,52 @@ void main() {
     expect(results, isNotEmpty);
     expect(state.homeMoodPresets, hasLength(8));
     expect(state.homeMoodPresets.first.id, 'kpop_pop');
+  });
+
+  test('library category key uses stamped tags then aliases', () {
+    const studyKo = VideoItem(
+      videoId: 's1',
+      title: 'Late night mix',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 1000,
+      publishedText: '1년 전',
+      tags: ['공부'],
+      score: 90,
+    );
+    const studyEn = VideoItem(
+      videoId: 's2',
+      title: 'Rain sounds',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 1000,
+      publishedText: '1년 전',
+      tags: ['Study'],
+      score: 90,
+    );
+    const likesDump = VideoItem(
+      videoId: 's3',
+      title: 'Random title',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 1000,
+      publishedText: '1년 전',
+      tags: ['좋아요'],
+      score: 90,
+    );
+    const moodStamp = VideoItem(
+      videoId: 's4',
+      title: 'Dreamy mix',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 1000,
+      publishedText: '1년 전',
+      tags: ['무드'],
+      score: 90,
+    );
+    expect(libraryCategoryKey(studyKo), 'study');
+    expect(libraryCategoryKey(studyEn), 'study');
+    expect(libraryCategoryKey(likesDump), 'mood');
+    expect(libraryCategoryKey(moodStamp), 'mood');
   });
 }

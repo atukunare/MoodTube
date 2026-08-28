@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:moodtube/l10n/app_text.dart';
+import 'package:moodtube/models/mood_preset.dart';
 import 'package:moodtube/models/video_item.dart';
 import 'package:moodtube/screens/player_screen.dart';
 import 'package:moodtube/screens/results_screen.dart';
@@ -21,24 +22,14 @@ class LibraryScreen extends StatefulWidget {
 
 class _LibraryScreenState extends State<LibraryScreen> {
   String category = 'all';
-  final categories = const {
-    'all': null,
-    'study': '공부',
-    'cafe': '카페',
-    'sleep': '수면',
-    'workout': '운동',
-    'drive': '드라이브',
-    'likes': '좋아요',
-  };
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final saved = context.watch<MoodTubeState>().saved;
-    final rawCategory = categories[category];
-    final filtered = rawCategory == null
+    final filtered = category == 'all'
         ? saved
-        : saved.where((item) => item.tags.contains(rawCategory)).toList();
+        : saved.where((item) => libraryCategoryKey(item) == category).toList();
     return SoftPage(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 34),
@@ -60,7 +51,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.only(right: 28),
               child: Row(
-                children: categories.keys
+                children: libraryFilterKeys
                     .map((item) => Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
@@ -102,27 +93,39 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           color: DesignTokens.violet, size: 30),
                     ),
                     const SizedBox(height: 14),
-                    Text(text.noSavedItems,
+                    Text(
+                        saved.isEmpty
+                            ? text.noSavedItems
+                            : text.libraryFilterEmpty,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             color: DesignTokens.ink,
                             fontSize: 15,
                             fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 6),
-                    Text(
+                    if (saved.isEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
                         text.libraryEmptySubtitle,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             color: DesignTokens.muted,
                             fontSize: 13,
-                            fontWeight: FontWeight.w600)),
-                    if (widget.onOpenExplore != null) ...[
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                    if (saved.isEmpty && widget.onOpenExplore != null) ...[
                       const SizedBox(height: 16),
                       FilledButton.icon(
                         onPressed: widget.onOpenExplore,
                         icon:
                             const Icon(Icons.travel_explore_rounded, size: 18),
                         label: Text(text.saveFromExplore),
+                      ),
+                    ] else if (saved.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: () => setState(() => category = 'all'),
+                        child: Text(text.showAllSaved),
                       ),
                     ],
                   ],
@@ -143,10 +146,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
 class CompactVideoRow extends StatelessWidget {
   const CompactVideoRow(
-      {super.key,
-      required this.item,
-      this.showDelete = false,
-      this.queue});
+      {super.key, required this.item, this.showDelete = false, this.queue});
 
   final VideoItem item;
   final bool showDelete;
@@ -163,12 +163,9 @@ class CompactVideoRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: () {
             final playQueue = queue ?? [item];
-            context
-                .read<MoodTubeState>()
-                .startPlayback(item, queue: playQueue);
+            context.read<MoodTubeState>().startPlayback(item, queue: playQueue);
             Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) =>
-                    PlayerScreen(item: item, queue: playQueue)));
+                builder: (_) => PlayerScreen(item: item, queue: playQueue)));
           },
           child: Container(
             padding: const EdgeInsets.all(10),
@@ -184,8 +181,7 @@ class CompactVideoRow extends StatelessWidget {
                     child: CachedNetworkImage(
                         imageUrl: item.thumbnailUrl,
                         fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) =>
-                            const ThumbnailFallback()),
+                        errorWidget: (_, __, ___) => const ThumbnailFallback()),
                   ),
                 ),
                 const SizedBox(width: 12),

@@ -85,7 +85,13 @@ class _MoodDialSheetState extends State<MoodDialSheet> {
     try {
       final state = context.read<MoodTubeState>();
       final results = await state.searchMoodAndRemember(mood);
-      if (!mounted || results.isEmpty) return;
+      if (!mounted) return;
+      if (results.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppText.of(context).noPlaylistsFound)),
+        );
+        return;
+      }
       final item = results.first;
       state.startPlayback(item, queue: results, moodId: mood.id);
       final navigator = Navigator.of(context);

@@ -68,6 +68,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
                               fontSize: 14,
                               height: 1.4,
                               fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(text.tryAnotherMood),
+                      ),
                     ],
                   ),
                 ),
@@ -77,6 +82,33 @@ class _ResultsScreenState extends State<ResultsScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             final results = snapshot.data!;
+            if (results.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.library_music_outlined,
+                          size: 40, color: DesignTokens.muted),
+                      const SizedBox(height: 12),
+                      Text(text.noPlaylistsFound,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              color: DesignTokens.ink,
+                              fontSize: 15,
+                              height: 1.4,
+                              fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(text.tryAnotherMood),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
             final children = <Widget>[
               Text(text.moodDescription(widget.mood.id),
                   style: TextStyle(
@@ -94,9 +126,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
             ];
             for (var i = 0; i < results.length; i++) {
               children.add(VideoResultCard(
-                  item: results[i],
-                  queue: results,
-                  moodId: widget.mood.id));
+                  item: results[i], queue: results, moodId: widget.mood.id));
               // Native ad after the 4th result (index 3) — natural mid-list slot.
               if (i == 3) children.add(ads.resultsListAd());
             }
@@ -169,10 +199,9 @@ class VideoResultCard extends StatelessWidget {
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: CachedNetworkImage(
-                        imageUrl: item.thumbnailUrl,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) =>
-                            const ThumbnailFallback()),
+                    imageUrl: item.thumbnailUrl,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, __, ___) => const ThumbnailFallback()),
               ),
             ),
             const SizedBox(height: 12),

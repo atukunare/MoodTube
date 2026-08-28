@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:moodtube/l10n/app_text.dart';
 import 'package:moodtube/models/mood_preset.dart';
 import 'package:moodtube/state/mood_tube_state.dart';
 import 'package:moodtube/theme/tokens.dart';
 import 'package:moodtube/widgets/navigation.dart';
+
+const _privacyPolicyUrl = 'https://legitstudio.cc/moodtube/privacy';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -31,7 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() => _versionLabel = info.version);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _versionLabel = '0.3.6');
+      setState(() => _versionLabel = '0.3.7');
     }
   }
 
@@ -133,7 +136,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           await state.clearBlacklist();
                           if (context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(text.resetPlayErrorSuccess)),
+                              SnackBar(
+                                  content: Text(text.resetPlayErrorSuccess)),
                             );
                           }
                         },
@@ -156,6 +160,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
             body: text.policyBody,
           ),
           const SizedBox(height: 4),
+          SettingFieldShell(
+            label: text.privacyPolicy,
+            helper: text.privacyPolicyHelp,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  try {
+                    await launchUrl(
+                      Uri.parse(_privacyPolicyUrl),
+                      mode: LaunchMode.inAppBrowserView,
+                    );
+                  } catch (_) {}
+                },
+                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                label: Text(text.openInBrowser),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
           if (_versionLabel.isNotEmpty)
             Text(text.appVersionLabel(_versionLabel),
                 style: TextStyle(

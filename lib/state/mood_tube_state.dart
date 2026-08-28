@@ -94,8 +94,8 @@ class MoodTubeState extends ChangeNotifier {
     return shares;
   }
 
-  int get weeklyPlayCount => weeklyMoodDistribution.fold<int>(
-      0, (sum, share) => sum + share.count);
+  int get weeklyPlayCount =>
+      weeklyMoodDistribution.fold<int>(0, (sum, share) => sum + share.count);
 
   bool isBlacklisted(String videoId) => _blacklistedVideoIds.contains(videoId);
 
@@ -181,8 +181,7 @@ class MoodTubeState extends ChangeNotifier {
   }
 
   /// Start playback with an optional skip-queue (used when a video errors).
-  void startPlayback(VideoItem item,
-      {List<VideoItem>? queue, String? moodId}) {
+  void startPlayback(VideoItem item, {List<VideoItem>? queue, String? moodId}) {
     if (queue != null && queue.isNotEmpty) {
       _playQueue = List<VideoItem>.from(queue);
       final idx = _playQueue.indexWhere((v) => v.videoId == item.videoId);
@@ -525,8 +524,8 @@ class MoodTubeState extends ChangeNotifier {
     final entries = <PlayHistoryEntry>[];
     for (final row in raw) {
       try {
-        entries.add(PlayHistoryEntry.fromJson(
-            jsonDecode(row) as Map<String, dynamic>));
+        entries.add(
+            PlayHistoryEntry.fromJson(jsonDecode(row) as Map<String, dynamic>));
       } catch (_) {
         // Skip corrupt rows.
       }

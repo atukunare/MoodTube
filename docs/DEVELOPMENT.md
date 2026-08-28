@@ -54,8 +54,9 @@ Scope: search and edit within this project folder unless an external path is exp
 
 - **시그니처 4색 그라데이션** `DesignTokens.spectrum`: `#5b8cff` → `#8b5cf6` → `#ff5e8a` → `#ff8a56`
 - 표면: 다크 `#0a0a10` / `#15151e`, 라이트 `#f6f5f2` / 흰색 패널
-- 핵심 위젯: `AuroraMoodDial`, `SmartPickCard`, `PremiumHeader`, `SoftBackdrop`, `QuickMoodChip`
+- 핵심 위젯: `AuroraMoodDial`, `SmartPickCard`, `PremiumHeader`, `SoftBackdrop`, `QuickMoodChip`(탐색 탭)
 - 모듈 구조: 16개 독립 모듈 (`lib/state`, `lib/services`, `lib/screens`, `lib/widgets`, …)
+- 홈 시트는 스마트 픽·최근 재생·무드 그리드. 상단 빠른 칩 행은 두지 않음 (다이얼·그리드와 중복).
 
 ## 검색, 스마트 픽, 재생
 
@@ -93,6 +94,7 @@ flutter build appbundle --release --dart-define-from-file=dart_defines.json
 
 - [PRIVACY.md](PRIVACY.md) + [privacy.html](privacy.html)
 - 호스팅 URL: `https://legitstudio.cc/moodtube/privacy`
+- Play 등록정보 초안: [marketing/play-listing.md](../marketing/play-listing.md)
 
 ## 웹 미리보기
 

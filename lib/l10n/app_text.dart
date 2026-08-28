@@ -27,10 +27,8 @@ class AppText {
   String get homePrompt => _pick('오늘은 어떤 분위기의 음악이 필요하세요?',
       'What kind of music mood do you need today?', '今天想听什么氛围的音乐？');
   String get smartRecommendations => _pick('스마트 추천', 'Smart Picks', '智能推荐');
-  String get smartMoodMatching => _pick(
-      '기분을 검색해 딱 맞는 음악을 찾아보세요.',
-      'Search a mood, find the right music.',
-      '搜索心情，找到合适的音乐。');
+  String get smartMoodMatching => _pick('기분을 검색해 딱 맞는 음악을 찾아보세요.',
+      'Search a mood, find the right music.', '搜索心情，找到合适的音乐。');
   String get searchHint =>
       _pick('예: 비 오는 밤 재즈', 'Example: rainy night jazz', '例如：雨夜爵士');
   String get findRecommendations => _pick('추천 찾기', 'Find picks', '查找推荐');
@@ -62,6 +60,17 @@ class AppText {
       'MoodTube 不会直接保存或下载 YouTube 视频。所有播放都通过官方 YouTube 播放器进行。');
   String get genericError => _pick('결과를 불러오지 못했어요. 잠시 후 다시 시도해주세요.',
       "Couldn't load results. Please try again in a moment.", '无法加载结果，请稍后再试。');
+  String get noPlaylistsFound => _pick('이 무드에 맞는 플레이리스트를 찾지 못했어요.',
+      "Couldn't find playlists for this mood.", '没有找到符合这个心情的播放列表。');
+  String get tryAnotherMood => _pick('다른 무드 고르기', 'Try another mood', '换个心情');
+  String get libraryFilterEmpty => _pick('이 분류에 저장한 플레이리스트가 없어요.',
+      'Nothing saved in this category yet.', '这个分类里还没有保存的播放列表。');
+  String get showAllSaved => _pick('전체 보기', 'Show all', '查看全部');
+  String get openFullPlayer => _pick('전체 화면으로 보기', 'Open full player', '全屏播放');
+  String get privacyPolicy => _pick('개인정보처리방침', 'Privacy policy', '隐私政策');
+  String get privacyPolicyHelp => _pick('브라우저에서 방침 전문을 엽니다.',
+      'Opens the full policy in a browser.', '在浏览器中打开完整政策。');
+  String get openInBrowser => _pick('열기', 'Open', '打开');
   String get featuredChannel => _pick('추천 채널', 'Featured', '推荐频道');
   String get refreshMoods => _pick('무드 새로고침', 'Refresh moods', '刷新心情');
   String get language => _pick('언어', 'Language', '语言');
@@ -101,19 +110,21 @@ class AppText {
   String get smartPicksSubtitle =>
       _pick('지금 듣기 좋은 맞춤 추천', 'Picks worth playing right now', '此刻适合聆听的精选推荐');
   // Home Smart Picks subtitle after a search — never show the raw query text.
-  String smartPicksBasedOn(String moodName) => _pick(
-      "'$moodName' 무드 기준 추천", "Based on your '$moodName' mood", "基于'$moodName'心情的推荐");
+  String smartPicksBasedOn(String moodName) => _pick("'$moodName' 무드 기준 추천",
+      "Based on your '$moodName' mood", "基于'$moodName'心情的推荐");
   String get recentPlays => _pick('최근 재생', 'Recently played', '最近播放');
-  String get recentPlaysSubtitle => _pick('어제 들었던 음악, 다시 듣기',
-      'Pick up where you left off', '接着听你最近播放的音乐');
+  String get recentPlaysSubtitle =>
+      _pick('어제 들었던 음악, 다시 듣기', 'Pick up where you left off', '接着听你最近播放的音乐');
   String get weeklyMoodReport =>
       _pick('이번 주 나의 무드', 'Your moods this week', '本周心情分布');
   String get weeklyMoodReportSubtitle => _pick('최근 7일 재생 기준으로 본 분위기',
       'Based on what you played in the last 7 days', '基于近7天播放的心情分布');
-  String weeklyPlayCountLabel(int count) => _pick(
-      '재생 $count회', '$count plays', '播放 $count 次');
-  String get weeklyMoodEmpty => _pick('음악을 들으면 여기에 무드 분포가 쌓여요.',
-      'Play a few tracks and your mood mix will appear here.', '多听几首后，这里会显示心情分布。');
+  String weeklyPlayCountLabel(int count) =>
+      _pick('재생 $count회', '$count plays', '播放 $count 次');
+  String get weeklyMoodEmpty => _pick(
+      '음악을 들으면 여기에 무드 분포가 쌓여요.',
+      'Play a few tracks and your mood mix will appear here.',
+      '多听几首后，这里会显示心情分布。');
   // Eyebrow label for the full-width Scapetune banner under the mood grid.
   String get todaysChannelPick =>
       _pick('오늘의 채널 픽', "Today's channel pick", '今日频道精选');
@@ -146,13 +157,15 @@ class AppText {
       );
 
   // v0.1.3: Reset play error blacklist options
-  String get resetPlayErrorLabel => _pick('재생 오류 목록 초기화', 'Reset Play Errors', '重置播放错误列表');
+  String get resetPlayErrorLabel =>
+      _pick('재생 오류 목록 초기화', 'Reset Play Errors', '重置播放错误列表');
   String get resetPlayErrorHelp => _pick(
         '재생 오류로 인해 자동 차단된 영상 목록을 모두 비우고 다시 추천에 포함시킵니다.',
         'Clear all automatically blocked videos and restore them to recommendations.',
         '清除所有自动屏蔽的视频并重新将其包含在推荐中。',
       );
-  String get blockedVideosCount => _pick('차단된 영상 수', 'Blocked videos', '已屏蔽视频数');
+  String get blockedVideosCount =>
+      _pick('차단된 영상 수', 'Blocked videos', '已屏蔽视频数');
   String get resetButtonText => _pick('초기화', 'Reset', '重置');
   String get resetPlayErrorSuccess => _pick(
         '차단된 영상 목록이 성공적으로 초기화되었습니다.',
@@ -201,7 +214,8 @@ class AppText {
   // Compact scaled number: one decimal only while it adds information
   // (1.4만), never a trailing ".0" (8500만, not 8500.0만).
   static String _scaled(double value) {
-    final text = value < 100 ? value.toStringAsFixed(1) : value.toStringAsFixed(0);
+    final text =
+        value < 100 ? value.toStringAsFixed(1) : value.toStringAsFixed(0);
     return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
   }
 
@@ -313,8 +327,8 @@ class AppText {
     final relYear = RegExp(r'^rel:y:(\d+)$').firstMatch(clean);
     if (relYear != null) {
       final years = relYear.group(1)!;
-      return _pick('$years년 전',
-          '$years ${years == '1' ? 'year' : 'years'} ago', '$years年前');
+      return _pick('$years년 전', '$years ${years == '1' ? 'year' : 'years'} ago',
+          '$years年前');
     }
     final relMonth = RegExp(r'^rel:m:(\d+)$').firstMatch(clean);
     if (relMonth != null) {
@@ -349,6 +363,7 @@ class AppText {
       'workout': '운동',
       'drive': '드라이브',
       'likes': '좋아요',
+      'mood': '분위기',
     };
     final en = {
       'all': 'All',
@@ -358,6 +373,7 @@ class AppText {
       'workout': 'Workout',
       'drive': 'Drive',
       'likes': 'Likes',
+      'mood': 'Mood',
     };
     final zh = {
       'all': '全部',
@@ -367,6 +383,7 @@ class AppText {
       'workout': '运动',
       'drive': '驾车',
       'likes': '喜欢',
+      'mood': '心情',
     };
     return (isZh ? zh : (isKo ? ko : en))[key] ?? key;
   }

@@ -99,9 +99,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: widget.onOpenExplore ?? () {}),
                 const SizedBox(width: 10),
                 _CircleIconButton(
-                    icon: Icons.person_rounded,
+                    icon: Icons.settings_rounded,
                     gradient: true,
-                    label: text.profile,
+                    label: text.settings,
                     onTap: widget.onOpenSettings ?? () {}),
               ],
             ),
@@ -146,18 +146,6 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  height: 98,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
-                    itemCount: homeMoods.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 14),
-                    itemBuilder: (context, index) =>
-                        QuickMoodChip(mood: homeMoods[index]),
-                  ),
-                ),
-                const SizedBox(height: 30),
                 if (state.weeklyPlayCount >= 3) ...[
                   _WeeklyMoodReport(
                       shares: state.weeklyMoodDistribution,
@@ -278,7 +266,13 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final state = context.read<MoodTubeState>();
       final results = await state.searchMoodAndRemember(mood);
-      if (!mounted || results.isEmpty) return;
+      if (!mounted) return;
+      if (results.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppText.of(context).noPlaylistsFound)),
+        );
+        return;
+      }
       final item = results.first;
       state.startPlayback(item, queue: results, moodId: mood.id);
       Navigator.of(context).push(MaterialPageRoute(
@@ -583,8 +577,7 @@ class _SmartPickCardState extends State<SmartPickCard> {
     // "집중 · …" noise.
     final tags = widget.item.tags
         .where((tag) =>
-            tag.toLowerCase() !=
-            state.smartPinnedChannel.trim().toLowerCase())
+            tag.toLowerCase() != state.smartPinnedChannel.trim().toLowerCase())
         .take(isSpotlight ? 1 : 3)
         .map(text.tag)
         .toList();
@@ -617,8 +610,7 @@ class _SmartPickCardState extends State<SmartPickCard> {
                   );
             }
             Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) =>
-                    PlayerScreen(item: widget.item, queue: queue)));
+                builder: (_) => PlayerScreen(item: widget.item, queue: queue)));
           },
           child: Container(
             padding: const EdgeInsets.all(8),
@@ -734,7 +726,7 @@ class _SmartPickCardState extends State<SmartPickCard> {
                                     fontWeight: FontWeight.w700,
                                     color: DesignTokens.muted)),
                           ),
-                           const SizedBox(width: 10),
+                          const SizedBox(width: 10),
                           Icon(Icons.schedule_rounded,
                               size: 13, color: DesignTokens.muted),
                           const SizedBox(width: 4),
@@ -780,8 +772,7 @@ class _ScapetuneBanner extends StatelessWidget {
     final state = context.watch<MoodTubeState>();
     final video = spotlightVideoForQuery('', moodPresets.first,
         isBlacklisted: state.isBlacklisted);
-    final queue =
-        scapetuneSpotlightQueue(isBlacklisted: state.isBlacklisted);
+    final queue = scapetuneSpotlightQueue(isBlacklisted: state.isBlacklisted);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -791,8 +782,7 @@ class _ScapetuneBanner extends StatelessWidget {
           state.startPlayback(video, queue: playQueue);
           Navigator.of(context).push(
             MaterialPageRoute(
-                builder: (_) =>
-                    PlayerScreen(item: video, queue: playQueue)),
+                builder: (_) => PlayerScreen(item: video, queue: playQueue)),
           );
         },
         child: Container(
@@ -875,8 +865,7 @@ class _ScapetuneBanner extends StatelessWidget {
 }
 
 class _WeeklyMoodReport extends StatelessWidget {
-  const _WeeklyMoodReport(
-      {required this.shares, required this.playCount});
+  const _WeeklyMoodReport({required this.shares, required this.playCount});
 
   final List<WeeklyMoodShare> shares;
   final int playCount;
@@ -1033,11 +1022,9 @@ class _RecentPlayTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           onTap: () {
             final state = context.read<MoodTubeState>();
-            state.startPlayback(entry.item,
-                queue: queue, moodId: entry.moodId);
+            state.startPlayback(entry.item, queue: queue, moodId: entry.moodId);
             Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) =>
-                    PlayerScreen(item: entry.item, queue: queue)));
+                builder: (_) => PlayerScreen(item: entry.item, queue: queue)));
           },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

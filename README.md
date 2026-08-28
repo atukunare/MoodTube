@@ -90,7 +90,7 @@ marketing/           Screenshots & store graphics
 
 ## Status
 
-Google Play release **v0.3.6+8** (2026-08). Recent plays + weekly mood report. See [CHANGELOG.md](CHANGELOG.md) for details.
+Google Play release **v0.3.7+9** (2026-08). Completeness polish + store listing rewrite. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 Privacy policy: [legitstudio.cc/moodtube/privacy](https://legitstudio.cc/moodtube/privacy)
 

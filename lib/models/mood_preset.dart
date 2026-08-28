@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:moodtube/l10n/app_text.dart';
+import 'package:moodtube/models/video_item.dart';
 import 'package:moodtube/theme/tokens.dart';
 
 class LanguageOption {
@@ -484,6 +485,79 @@ MoodPreset matchMood(String input) {
     }
   }
   return best;
+}
+
+/// Library chip keys. Labels live in [AppText.category].
+const libraryFilterKeys = [
+  'all',
+  'study',
+  'cafe',
+  'sleep',
+  'workout',
+  'drive',
+  'mood',
+];
+
+const _libraryCategoryAliases = <String, Set<String>>{
+  'study': {'공부', '학습', 'study', 'focus', 'work', 'coding', '学习'},
+  'cafe': {'카페', 'cafe', 'jazz', 'coffee', 'brunch', '咖啡', '爵士'},
+  'sleep': {'수면', '잠', 'sleep', 'ambient', 'meditation', '睡眠', '休息'},
+  'workout': {'운동', '헬스', 'workout', 'gym', 'edm', 'running', '运动', '健身'},
+  'drive': {'드라이브', 'drive', 'road', 'synthwave', '驾车', '旅行'},
+  'mood': {'좋아요', '무드', 'likes', 'mood', '喜欢', '心情'},
+};
+
+String libraryKeyForCategory(String category) {
+  switch (category) {
+    case '공부':
+      return 'study';
+    case '카페':
+      return 'cafe';
+    case '수면':
+      return 'sleep';
+    case '운동':
+      return 'workout';
+    case '드라이브':
+      return 'drive';
+    default:
+      return 'mood';
+  }
+}
+
+String? libraryKeyFromTag(String tag) {
+  switch (tag) {
+    case '공부':
+      return 'study';
+    case '카페':
+      return 'cafe';
+    case '수면':
+      return 'sleep';
+    case '운동':
+      return 'workout';
+    case '드라이브':
+      return 'drive';
+    case '좋아요':
+    case '무드':
+      return 'mood';
+  }
+  final lower = tag.toLowerCase();
+  for (final entry in _libraryCategoryAliases.entries) {
+    if (entry.value.any((alias) => alias.toLowerCase() == lower)) {
+      return entry.key;
+    }
+  }
+  return null;
+}
+
+/// Map a saved playlist onto a library filter key.
+/// Uses a stamped category tag first, then aliases, then the title.
+String libraryCategoryKey(VideoItem item) {
+  for (final tag in item.tags) {
+    final key = libraryKeyFromTag(tag);
+    if (key != null) return key;
+  }
+  return libraryKeyForCategory(
+      matchMood('${item.title} ${item.tags.join(' ')}').category);
 }
 
 int scoreVideo({

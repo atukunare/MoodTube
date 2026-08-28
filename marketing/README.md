@@ -22,7 +22,11 @@ Screenshots and store graphics for the repository and Play Store listings.
 | `moodtune_screenshot_3_explore.png` | Explore |
 | `moodtune_screenshot_4_library.png` | Library |
 
-## Store graphics
+## Store listing copy
+
+| File | Use |
+|------|-----|
+| [play-listing.md](play-listing.md) | Play title, short/full description, release notes (en/ko/zh) |
 
 | File | Use |
 |------|-----|

@@ -9,8 +9,8 @@ import 'package:moodtube/services/search_service.dart';
 // 마지막 전수 검증: 2026-07-05. 고유 ID 확장: 2026-07-10.
 final mockCatalog = <String, List<VideoItem>>{
   'study_work': [
-    mockVideo('TURbeWK2wwg', '4 A.M Study Session [lofi hip hop]',
-        'Lofi Girl', 7200, 18400000, '1년 전', ['공부', '집중']),
+    mockVideo('TURbeWK2wwg', '4 A.M Study Session [lofi hip hop]', 'Lofi Girl',
+        7200, 18400000, '1년 전', ['공부', '집중']),
     mockVideo('hHW1oY26kxQ', 'lofi hip hop radio - beats to relax/study to',
         'Lofi Girl', 28800, 500000000, '최근', ['공부', '로파이', '집중']),
     mockVideo('lTRiuFIWV54', 'Deep Focus Music for Coding and Work - 3 Hours',
@@ -79,22 +79,10 @@ final mockCatalog = <String, List<VideoItem>>{
         'Window Lofi', 5400, 1300000, '7개월 전', ['감성']),
     mockVideo('UfcAVejslrU', 'calm piano rainy night 2 hours',
         'Soft Piano Room', 7200, 710000, '2년 전', ['피아노']),
-    mockVideo(
-        '4oStw0r33so',
-        'peaceful piano radio - music to focus/study to',
-        'Lofi Girl',
-        10800,
-        1850000,
-        '최근',
-        ['피아노', '비', '잔잔한']),
-    mockVideo(
-        'S_MOd40zlYU',
-        'dark ambient radio - music to escape/dream to',
-        'Lofi Girl',
-        7200,
-        2400000,
-        '최근',
-        ['밤', '비', '앰비언트']),
+    mockVideo('4oStw0r33so', 'peaceful piano radio - music to focus/study to',
+        'Lofi Girl', 10800, 1850000, '최근', ['피아노', '비', '잔잔한']),
+    mockVideo('S_MOd40zlYU', 'dark ambient radio - music to escape/dream to',
+        'Lofi Girl', 7200, 2400000, '최근', ['밤', '비', '앰비언트']),
     mockVideo(
         'mPZkdNFkNps',
         'Rain Sounds on Window with Thunder - for Sleep & Study',
@@ -103,14 +91,8 @@ final mockCatalog = <String, List<VideoItem>>{
         15000000,
         '2년 전',
         ['비', '자연', '수면']),
-    mockVideo(
-        '0Y4n_mIxE5E',
-        'A Quiet Café Playlist for Rainy Days | scapetune',
-        'Scapetune',
-        5400,
-        96000,
-        '최근',
-        ['Scapetune', '비', '카페', '밤']),
+    mockVideo('0Y4n_mIxE5E', 'A Quiet Café Playlist for Rainy Days | scapetune',
+        'Scapetune', 5400, 96000, '최근', ['Scapetune', '비', '카페', '밤']),
   ],
   'workout_edm': [
     mockVideo(
@@ -153,14 +135,8 @@ final mockCatalog = <String, List<VideoItem>>{
         'Lofi Girl', 28800, 85000000, '최근', ['드라이브', '신스웨이브', '여행']),
     mockVideo('MV_3Dpw-BRY', 'synthwave road trip mix 2 hours', 'Night Highway',
         7200, 3500000, '2년 전', ['여행']),
-    mockVideo(
-        'S_MOd40zlYU',
-        'dark ambient radio - music to escape/dream to',
-        'Lofi Girl',
-        7200,
-        2400000,
-        '최근',
-        ['드라이브', '밤']),
+    mockVideo('S_MOd40zlYU', 'dark ambient radio - music to escape/dream to',
+        'Lofi Girl', 7200, 2400000, '최근', ['드라이브', '밤']),
     mockVideo(
         'tNkZsRW7h2c',
         'Space Ambient Music LIVE 24/7 - Relaxing Background Music',
@@ -199,30 +175,12 @@ final mockCatalog = <String, List<VideoItem>>{
         4200000,
         '최근',
         ['앰비언트', '수면']),
-    mockVideo(
-        '4oStw0r33so',
-        'peaceful piano radio - music to focus/study to',
-        'Lofi Girl',
-        10800,
-        1850000,
-        '최근',
-        ['피아노', '수면']),
-    mockVideo(
-        'rUxyKA_-grg',
-        'lofi hip hop radio - beats to sleep/chill to',
-        'Lofi Girl',
-        28800,
-        85000000,
-        '최근',
-        ['수면', '로파이', '밤']),
-    mockVideo(
-        'lzJv5IFcj-I',
-        'scapetune radio chill music stream | lo-fi',
-        'Scapetune',
-        14400,
-        64000,
-        '최근',
-        ['Scapetune', '수면', '로파이', '밤']),
+    mockVideo('4oStw0r33so', 'peaceful piano radio - music to focus/study to',
+        'Lofi Girl', 10800, 1850000, '최근', ['피아노', '수면']),
+    mockVideo('rUxyKA_-grg', 'lofi hip hop radio - beats to sleep/chill to',
+        'Lofi Girl', 28800, 85000000, '최근', ['수면', '로파이', '밤']),
+    mockVideo('lzJv5IFcj-I', 'scapetune radio chill music stream | lo-fi',
+        'Scapetune', 14400, 64000, '최근', ['Scapetune', '수면', '로파이', '밤']),
   ],
   'morning': [
     mockVideo('lFcSrYw-ARY', 'morning acoustic playlist - fresh start music',
@@ -236,24 +194,11 @@ final mockCatalog = <String, List<VideoItem>>{
         '최근',
         ['상쾌한', '팝']),
     mockVideo('xNN7iTA57jM', 'Forest Sounds - Woodland Ambience & Bird Song',
-        'The Guild of Ambience', 10800, 6500000, '2년 전',
-        ['아침', '자연', '새소리']),
-    mockVideo(
-        '5yx6BWlEVcY',
-        'Chillhop Radio - jazzy & lofi hip hop beats',
-        'Chillhop Music',
-        14400,
-        5400000,
-        '최근',
-        ['아침', '로파이', '상쾌한']),
-    mockVideo(
-        'MhsT1sf4Kak',
-        'POV: You Found a Quiet Cafe Playlist | scapetune',
-        'Scapetune',
-        3600,
-        78000,
-        '최근',
-        ['Scapetune', '아침', '카페', '산뜻한']),
+        'The Guild of Ambience', 10800, 6500000, '2년 전', ['아침', '자연', '새소리']),
+    mockVideo('5yx6BWlEVcY', 'Chillhop Radio - jazzy & lofi hip hop beats',
+        'Chillhop Music', 14400, 5400000, '최근', ['아침', '로파이', '상쾌한']),
+    mockVideo('MhsT1sf4Kak', 'POV: You Found a Quiet Cafe Playlist | scapetune',
+        'Scapetune', 3600, 78000, '최근', ['Scapetune', '아침', '카페', '산뜻한']),
   ],
   'late_night': [
     mockVideo('5qap5aO4i9A', 'late night lofi playlist - chill night music',
@@ -262,14 +207,8 @@ final mockCatalog = <String, List<VideoItem>>{
         'After Dark Jazz', 7200, 2400000, '1년 전', ['새벽']),
     mockVideo('7NOSDKb0HlU', 'chill ambient music mix for late night',
         'Dim Light', 5400, 800000, '6개월 전', ['조용한']),
-    mockVideo(
-        'rUxyKA_-grg',
-        'lofi hip hop radio - beats to sleep/chill to',
-        'Lofi Girl',
-        28800,
-        85000000,
-        '최근',
-        ['수면', '로파이', '밤']),
+    mockVideo('rUxyKA_-grg', 'lofi hip hop radio - beats to sleep/chill to',
+        'Lofi Girl', 28800, 85000000, '최근', ['수면', '로파이', '밤']),
     mockVideo(
         'DMgcQptIbMc',
         'scapetune radio chill music stream | lo-fi, city pop',
@@ -280,38 +219,26 @@ final mockCatalog = <String, List<VideoItem>>{
         ['Scapetune', '밤', '로파이', '감성']),
   ],
   'chill_lofi': [
-    mockVideo('TURbeWK2wwg', '4 A.M Study Session [lofi hip hop]',
-        'Lofi Girl', 7200, 18400000, '1년 전', ['로파이', '칠']),
-    mockVideo('n61ULEU7CO0', 'Best of lofi hip hop 2021 - beats to relax/study to',
-        'Lofi Girl', 7200, 45000000, '3년 전', ['로파이', '칠', '집중']),
+    mockVideo('TURbeWK2wwg', '4 A.M Study Session [lofi hip hop]', 'Lofi Girl',
+        7200, 18400000, '1년 전', ['로파이', '칠']),
+    mockVideo(
+        'n61ULEU7CO0',
+        'Best of lofi hip hop 2021 - beats to relax/study to',
+        'Lofi Girl',
+        7200,
+        45000000,
+        '3년 전',
+        ['로파이', '칠', '집중']),
     mockVideo('5qap5aO4i9A', 'lofi beats mix for soft focus', 'Quiet Hours',
         7200, 12800000, '2년 전', ['로파이']),
     mockVideo('kgx4WGK0oNU', 'chillhop rainy room mix', 'Window Lofi', 5400,
         1300000, '7개월 전', ['칠']),
-    mockVideo(
-        'rUxyKA_-grg',
-        'lofi hip hop radio - beats to sleep/chill to',
-        'Lofi Girl',
-        28800,
-        85000000,
-        '최근',
-        ['수면', '로파이', '밤']),
-    mockVideo(
-        '5yx6BWlEVcY',
-        'Chillhop Radio - jazzy & lofi hip hop beats',
-        'Chillhop Music',
-        14400,
-        5400000,
-        '최근',
-        ['로파이', '칠', '재즈']),
-    mockVideo(
-        'lzJv5IFcj-I',
-        'scapetune radio chill music stream | lo-fi',
-        'Scapetune',
-        14400,
-        64000,
-        '최근',
-        ['Scapetune', '로파이', '칠', '밤']),
+    mockVideo('rUxyKA_-grg', 'lofi hip hop radio - beats to sleep/chill to',
+        'Lofi Girl', 28800, 85000000, '최근', ['수면', '로파이', '밤']),
+    mockVideo('5yx6BWlEVcY', 'Chillhop Radio - jazzy & lofi hip hop beats',
+        'Chillhop Music', 14400, 5400000, '최근', ['로파이', '칠', '재즈']),
+    mockVideo('lzJv5IFcj-I', 'scapetune radio chill music stream | lo-fi',
+        'Scapetune', 14400, 64000, '최근', ['Scapetune', '로파이', '칠', '밤']),
   ],
   'classical_focus': [
     mockVideo(
@@ -417,16 +344,9 @@ final mockCatalog = <String, List<VideoItem>>{
         '2년 전',
         ['비', '자연', '수면']),
     mockVideo('xNN7iTA57jM', 'Forest Sounds - Woodland Ambience & Bird Song',
-        'The Guild of Ambience', 10800, 6500000, '2년 전',
-        ['자연', '새소리', '휴식']),
-    mockVideo(
-        'lzJv5IFcj-I',
-        'scapetune radio chill music stream | lo-fi',
-        'Scapetune',
-        14400,
-        64000,
-        '최근',
-        ['Scapetune', '명상', '로파이', '휴식']),
+        'The Guild of Ambience', 10800, 6500000, '2년 전', ['자연', '새소리', '휴식']),
+    mockVideo('lzJv5IFcj-I', 'scapetune radio chill music stream | lo-fi',
+        'Scapetune', 14400, 64000, '최근', ['Scapetune', '명상', '로파이', '휴식']),
   ],
   'gaming_focus': [
     mockVideo(
@@ -439,14 +359,8 @@ final mockCatalog = <String, List<VideoItem>>{
         ['게임', '집중']),
     mockVideo('MV_3Dpw-BRY', 'cyberpunk gaming background mix 2 hours',
         'Night Highway', 7200, 3500000, '2년 전', ['게임']),
-    mockVideo(
-        'S_MOd40zlYU',
-        'dark ambient radio - music to escape/dream to',
-        'Lofi Girl',
-        7200,
-        2400000,
-        '최근',
-        ['게임', '집중', '앰비언트']),
+    mockVideo('S_MOd40zlYU', 'dark ambient radio - music to escape/dream to',
+        'Lofi Girl', 7200, 2400000, '최근', ['게임', '집중', '앰비언트']),
     mockVideo(
         'tNkZsRW7h2c',
         'Space Ambient Music LIVE 24/7 - Relaxing Background Music',
@@ -479,14 +393,8 @@ final mockCatalog = <String, List<VideoItem>>{
         8200000,
         '최근',
         ['카페', '재즈', '요리']),
-    mockVideo(
-        'MhsT1sf4Kak',
-        'POV: You Found a Quiet Cafe Playlist | scapetune',
-        'Scapetune',
-        3600,
-        78000,
-        '최근',
-        ['Scapetune', '카페', '요리', '보사노바']),
+    mockVideo('MhsT1sf4Kak', 'POV: You Found a Quiet Cafe Playlist | scapetune',
+        'Scapetune', 3600, 78000, '최근', ['Scapetune', '카페', '요리', '보사노바']),
   ],
   'sad_ballad': [
     mockVideo('DWcJFNfaw9c', 'sad ballad playlist for late night',
@@ -495,14 +403,8 @@ final mockCatalog = <String, List<VideoItem>>{
         800000, '6개월 전', ['감성']),
     mockVideo('UfcAVejslrU', 'calm piano heartbreak playlist 2 hours',
         'Soft Piano Room', 7200, 710000, '2년 전', ['피아노']),
-    mockVideo(
-        'lzJv5IFcj-I',
-        'scapetune radio chill music stream | lo-fi',
-        'Scapetune',
-        14400,
-        64000,
-        '최근',
-        ['Scapetune', '슬픈', '로파이', '감성']),
+    mockVideo('lzJv5IFcj-I', 'scapetune radio chill music stream | lo-fi',
+        'Scapetune', 14400, 64000, '최근', ['Scapetune', '슬픈', '로파이', '감성']),
   ],
   'nature_sound': [
     mockVideo('DSGyEsJ17cI', 'forest rain sounds playlist for sleep',
@@ -528,16 +430,9 @@ final mockCatalog = <String, List<VideoItem>>{
         '2년 전',
         ['비', '자연', '수면']),
     mockVideo('xNN7iTA57jM', 'Forest Sounds - Woodland Ambience & Bird Song',
-        'The Guild of Ambience', 10800, 6500000, '2년 전',
-        ['자연', '새소리', '휴식']),
-    mockVideo(
-        '0Y4n_mIxE5E',
-        'A Quiet Cafe Playlist for Rainy Days | scapetune',
-        'Scapetune',
-        5400,
-        96000,
-        '최근',
-        ['Scapetune', '자연', '비', '휴식']),
+        'The Guild of Ambience', 10800, 6500000, '2년 전', ['자연', '새소리', '휴식']),
+    mockVideo('0Y4n_mIxE5E', 'A Quiet Cafe Playlist for Rainy Days | scapetune',
+        'Scapetune', 5400, 96000, '최근', ['Scapetune', '자연', '비', '휴식']),
   ],
   'party_dance': [
     mockVideo(
@@ -562,38 +457,20 @@ final mockCatalog = <String, List<VideoItem>>{
   'acoustic_folk': [
     mockVideo('lFcSrYw-ARY', 'cozy acoustic folk playlist', 'Morning Table',
         5400, 1250000, '1년 전', ['어쿠스틱']),
-    mockVideo(
-        '4oStw0r33so',
-        'peaceful piano radio - music to focus/study to',
-        'Lofi Girl',
-        10800,
-        1850000,
-        '최근',
-        ['피아노', '잔잔한']),
+    mockVideo('4oStw0r33so', 'peaceful piano radio - music to focus/study to',
+        'Lofi Girl', 10800, 1850000, '최근', ['피아노', '잔잔한']),
     mockVideo('lE6RYpe9IT0', 'Relaxing Music with Nature Sounds - Waterfall HD',
         '321 Relaxing', 3600, 450000, '8개월 전', ['자연', '어쿠스틱']),
-    mockVideo(
-        'MhsT1sf4Kak',
-        'POV: You Found a Quiet Cafe Playlist | scapetune',
-        'Scapetune',
-        3600,
-        78000,
-        '최근',
-        ['Scapetune', '어쿠스틱', '카페', '잔잔한']),
+    mockVideo('MhsT1sf4Kak', 'POV: You Found a Quiet Cafe Playlist | scapetune',
+        'Scapetune', 3600, 78000, '최근', ['Scapetune', '어쿠스틱', '카페', '잔잔한']),
   ],
   'film_score': [
     mockVideo('MV_3Dpw-BRY', 'cinematic soundtrack playlist 2 hours',
         'Night Highway', 7200, 3500000, '2년 전', ['영화', 'OST']),
     mockVideo('lTRiuFIWV54', 'epic orchestral music for deep work 3 hours',
         'Focus Flow', 10800, 2450000, '8개월 전', ['몰입']),
-    mockVideo(
-        'S_MOd40zlYU',
-        'dark ambient radio - music to escape/dream to',
-        'Lofi Girl',
-        7200,
-        2400000,
-        '최근',
-        ['사운드트랙', '몰입', '밤']),
+    mockVideo('S_MOd40zlYU', 'dark ambient radio - music to escape/dream to',
+        'Lofi Girl', 7200, 2400000, '최근', ['사운드트랙', '몰입', '밤']),
     mockVideo(
         'DMgcQptIbMc',
         'scapetune radio chill music stream | lo-fi, city pop',
@@ -658,7 +535,8 @@ List<VideoItem> buildSmartRecommendations(
 }
 
 VideoItem spotlightVideoForQuery(String query, MoodPreset mood,
-    {String spotlightChannel = 'Scapetune', bool Function(String)? isBlacklisted}) {
+    {String spotlightChannel = 'Scapetune',
+    bool Function(String)? isBlacklisted}) {
   final seed = query.isEmpty ? mood.id : query;
   // Rotate daily so a different Scapetune video is featured each day.
   final day = DateTime.now().difference(DateTime(2026, 1, 1)).inDays;
@@ -674,11 +552,13 @@ VideoItem spotlightVideoForQuery(String query, MoodPreset mood,
     attempts++;
   }
   final item = _scapetuneSpotlights[finalIndex];
-  final moodMatchBonus = item.tags.where((tag) =>
-        mood.allKeywords.any(
+  final moodMatchBonus = item.tags
+      .where(
+        (tag) => mood.allKeywords.any(
           (kw) => tag.toLowerCase().contains(kw.toLowerCase()),
         ),
-      ).length;
+      )
+      .length;
   final moodScore = 15 + (moodMatchBonus * 5);
   return item.copyWith(
     tags: {...item.tags, spotlightChannel, mood.category}.toList(),

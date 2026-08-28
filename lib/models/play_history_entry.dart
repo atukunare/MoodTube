@@ -38,6 +38,7 @@ class WeeklyMoodShare {
 
   final String moodId;
   final int count;
+
   /// 0.0–1.0 of all weekly plays.
   final double fraction;
 }

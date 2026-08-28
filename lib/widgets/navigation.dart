@@ -7,6 +7,7 @@ import 'package:moodtube/models/video_item.dart';
 import 'package:moodtube/screens/explore_screen.dart';
 import 'package:moodtube/screens/home_screen.dart';
 import 'package:moodtube/screens/library_screen.dart';
+import 'package:moodtube/screens/player_screen.dart';
 import 'package:moodtube/screens/settings_screen.dart';
 import 'package:moodtube/state/mood_tube_state.dart';
 import 'package:moodtube/theme/tokens.dart';
@@ -40,8 +41,7 @@ class _ShellScreenState extends State<ShellScreen> {
     final playing = playerState.currentPlaying;
     // Full-screen PlayerScreen owns the YouTube controller — do not create a
     // second mini-player controller while it is open (dual-audio risk).
-    final showMini =
-        playing != null && !playerState.fullPlayerActive;
+    final showMini = playing != null && !playerState.fullPlayerActive;
     _syncMiniController(showMini ? playing : null);
     return Scaffold(
       backgroundColor: DesignTokens.background,
@@ -316,6 +316,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
 
   @override
   Widget build(BuildContext context) {
+    final text = AppText.of(context);
     final state = context.read<MoodTubeState>();
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
@@ -335,20 +336,48 @@ class _MiniPlayerState extends State<MiniPlayer> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(widget.item.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: DesignTokens.ink)),
+            child: Semantics(
+              button: true,
+              label: text.openFullPlayer,
+              child: InkWell(
+                onTap: _openFullPlayer,
+                borderRadius: BorderRadius.circular(8),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(widget.item.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: DesignTokens.ink)),
+                  ),
+                ),
+              ),
+            ),
           ),
+          IconButton(
+              tooltip: text.openFullPlayer,
+              onPressed: _openFullPlayer,
+              icon: const Icon(Icons.keyboard_arrow_up_rounded)),
           IconButton(
               onPressed: state.clearCurrentPlaying,
               icon: const Icon(Icons.close)),
         ],
       ),
     );
+  }
+
+  void _openFullPlayer() {
+    final queue = context.read<MoodTubeState>().playQueue;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => PlayerScreen(
+        item: widget.item,
+        queue: queue.isEmpty ? [widget.item] : queue,
+      ),
+    ));
   }
 
   void _playAfterVisible() {

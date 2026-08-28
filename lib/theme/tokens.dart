@@ -238,7 +238,8 @@ class SoftPage extends StatelessWidget {
         // Keyed by brightness so the aurora backdrop rebuilds (and repaints)
         // when switching between light and dark.
         Positioned.fill(
-            child: SoftBackdrop(key: ValueKey(DesignTokens.isDark), tint: tint)),
+            child:
+                SoftBackdrop(key: ValueKey(DesignTokens.isDark), tint: tint)),
         Positioned.fill(child: child),
       ],
     );

@@ -15,6 +15,7 @@ class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key, required this.item, this.queue});
 
   final VideoItem item;
+
   /// Optional skip-queue used when the current video errors.
   final List<VideoItem>? queue;
 
@@ -97,8 +98,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
-                  decoration:
-                      softPanelDecoration(color: DesignTokens.panelAlt),
+                  decoration: softPanelDecoration(color: DesignTokens.panelAlt),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: YoutubePlayerBuilder(
@@ -223,8 +223,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                           style: FilledButton.styleFrom(
                             backgroundColor: const Color(0xFFFF0000),
                             foregroundColor: Colors.white,
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 14),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                           ),
                         ),
                       ),
