@@ -4,7 +4,7 @@ Package: `com.moodtube.app`
 Default language: English. Also fill Korean and Chinese (Simplified).
 Do not use emoji, ALL CAPS, "best"/"#1"/"free", or download CTAs in title or short description.
 
-Current live title `MoodTube : Music for your mood` is English-only and the body still says "Aurora". Replace with the strings below.
+**Status:** uploaded 2026-08-28. Production **0.3.7** is in review. The console header may still show the old English title `MoodTube : Music for your mood` until listing review publishes. Do not re-upload unless the copy below changes.
 
 ---
 
