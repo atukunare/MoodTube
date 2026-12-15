@@ -4,7 +4,7 @@ Package: `com.moodtube.app`
 Default language: English. Also fill Korean and Chinese (Simplified).
 Do not use emoji, ALL CAPS, "best"/"#1"/"free", or download CTAs in title or short description.
 
-**Status:** preparing **0.3.8+10** production release (2026-12-15). Listing copy unchanged since 0.3.7; upload new AAB and 0.3.8+10 release notes.
+**Status:** **0.3.8+10** APK/AAB built (`dist/MoodTube-v0.3.8+10-release.aab`, 59.2MB) and Play Console Production draft (`releases/7/prepare`) saved with release name `10 (0.3.8)` and en-US/ko-KR/zh-CN release notes (2026-12-15). Upload the AAB file and start rollout in Play Console to finish submission.
 
 ---
 
