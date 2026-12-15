@@ -25,7 +25,7 @@ MoodTube 프로젝트의 최초 알파 빌드부터 구글 플레이스토어 �
 *   **화면별 폴리시**: 플레이어 메타정보(길이·조회수·태그)·버튼 간격 정돈, 탐색 검색창 이중 테두리 제거 및 `X` 지우기 버튼, 결과 화면 썸네일 탭 즉시 재생 + 오류 시 "다시 시도" 버튼, 주간 무드 리포트 행 탭 이동 및 무드 고유 색상 적용, 설정 언어/테마 1탭 `ChoiceChip` 전환, 최소 글자 크기(12pt) 및 접근성 `tooltip` 일괄 보완.
 *   **카탈로그 리프레시**: `workout_edm`/`kpop_pop`/`rock_energy`/`party_dance`의 5분 단곡 MV(`gCYcHz2k5x0`)를 제거하고 Scapetune 최신 2026-12 장시간 플레이리스트 4종(`OzKUedjdHiM`, `jJIwFAoX0m4`, `Ez4Vey0kKNE`, `kLtjge1aNiY`)으로 보강했습니다.
 *   **검증**: `flutter analyze` **0 issues**, `flutter test` **22/22 통과**, `./tools/check_catalog.sh` **전체 45개 영상 ID 정상(oEmbed 200 + 썸네일 200)**.
-*   **릴리즈 산출물 & Play 상태**: `dist/MoodTube-v0.3.8+10-release.apk`(58.3MB), `dist/MoodTube-v0.3.8+10-release.aab`(59.2MB) 빌드 완료. Play Console 프로덕션 임시 출시(`releases/7/prepare`)에 출시명(`10 (0.3.8)`) 및 3개 국어 출시 노트 저장 완료(로컬 AAB 첨부 및 출시 시작만 남음).
+*   **릴리즈 산출물 & Play 상태**: `dist/MoodTube-v0.3.8+10-release.apk`(58.3MB), `dist/MoodTube-v0.3.8+10-release.aab`(59.2MB) 빌드 완료. 2026-12-15 Play Console 프로덕션 트랙에 0.3.8+10 AAB 및 en-US/ko-KR/zh-CN 출시 노트를 업로드하고 검토 제출 완료(판매자 상태 선언 포함).
 
 ---
 
