@@ -54,8 +54,6 @@ class DesignTokens {
   ];
 
   static const spectrumGradient = LinearGradient(
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
     colors: spectrum,
   );
 

@@ -39,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final homeMoods = state.homeMoodPresets;
     final selectedDial = dialMoodPresets.firstWhere(
         (m) => m.id == selectedDialMood?.id,
-        orElse: () => dialMoodPresets[dialMoodPresets.length ~/ 2]);
+        orElse: () => defaultDialMoodForTime());
     return SoftPage(
       // Signature moment: the backdrop glow slowly takes on the colour of the
       // mood picked on the dial — the mood literally tints the screen.
@@ -274,9 +274,11 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
       final item = results.first;
-      state.startPlayback(item, queue: results, moodId: mood.id);
+      state.startPlayback(item,
+          queue: results, moodId: mood.id, fullPlayer: true);
       Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => PlayerScreen(item: item, queue: results)));
+          builder: (_) =>
+              PlayerScreen(item: item, queue: results, moodId: mood.id)));
     } finally {
       if (mounted) setState(() => isDialStarting = false);
     }
@@ -562,6 +564,14 @@ class _SmartPickCardState extends State<SmartPickCard> {
   bool _hasTrackedImpression = false;
 
   @override
+  void didUpdateWidget(covariant SmartPickCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.videoId != widget.item.videoId) {
+      _hasTrackedImpression = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final state = context.watch<MoodTubeState>();
@@ -584,12 +594,12 @@ class _SmartPickCardState extends State<SmartPickCard> {
     // Track impression for Scapetune spotlight cards exactly once
     if (isSpotlight && !_hasTrackedImpression) {
       _hasTrackedImpression = true;
+      final tubeState = context.read<MoodTubeState>();
+      final videoId = widget.item.videoId;
+      final channelTitle = widget.item.channelTitle;
       Future.microtask(() {
         if (mounted) {
-          context.read<MoodTubeState>().trackImpression(
-                widget.item.videoId,
-                widget.item.channelTitle,
-              );
+          tubeState.trackImpression(videoId, channelTitle);
         }
       });
     }
@@ -601,7 +611,7 @@ class _SmartPickCardState extends State<SmartPickCard> {
           borderRadius: BorderRadius.circular(20),
           onTap: () {
             final queue = state.smartRecommendations;
-            state.startPlayback(widget.item, queue: queue);
+            state.startPlayback(widget.item, queue: queue, fullPlayer: true);
             // Track click for Scapetune spotlight cards
             if (isSpotlight) {
               context.read<MoodTubeState>().trackClick(
@@ -617,7 +627,6 @@ class _SmartPickCardState extends State<SmartPickCard> {
             decoration: auroraPanelDecoration(
                 color: DesignTokens.panel, shadow: DesignTokens.cardShadow),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SizedBox(
                   width: 68,
@@ -705,7 +714,7 @@ class _SmartPickCardState extends State<SmartPickCard> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                       color: widget.accent)),
                             ),
@@ -722,7 +731,7 @@ class _SmartPickCardState extends State<SmartPickCard> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color: DesignTokens.muted)),
                           ),
@@ -732,7 +741,7 @@ class _SmartPickCardState extends State<SmartPickCard> {
                           const SizedBox(width: 4),
                           Text(text.clockDuration(widget.item.durationSeconds),
                               style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: DesignTokens.muted)),
                         ],
@@ -741,6 +750,7 @@ class _SmartPickCardState extends State<SmartPickCard> {
                   ),
                 ),
                 IconButton(
+                  tooltip: saved ? text.saved : text.save,
                   visualDensity: VisualDensity.compact,
                   onPressed: () =>
                       context.read<MoodTubeState>().toggleSaved(widget.item),
@@ -779,7 +789,7 @@ class _ScapetuneBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         onTap: () {
           final playQueue = queue.isNotEmpty ? queue : [video];
-          state.startPlayback(video, queue: playQueue);
+          state.startPlayback(video, queue: playQueue, fullPlayer: true);
           Navigator.of(context).push(
             MaterialPageRoute(
                 builder: (_) => PlayerScreen(item: video, queue: playQueue)),
@@ -901,11 +911,17 @@ class _WeeklyMoodReport extends StatelessWidget {
           child: Column(
             children: [
               for (var i = 0; i < top.length; i++) ...[
-                if (i > 0) const SizedBox(height: 10),
+                if (i > 0) const SizedBox(height: 6),
                 _MoodShareRow(
                   share: top[i],
-                  color: DesignTokens.moodColor(i),
+                  color: accentColorForMoodId(top[i].moodId),
                   label: text.moodName(top[i].moodId),
+                  onTap: () {
+                    final preset =
+                        findMoodById(top[i].moodId) ?? moodPresets.first;
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => ResultsScreen(mood: preset)));
+                  },
                 ),
               ],
             ],
@@ -917,46 +933,61 @@ class _WeeklyMoodReport extends StatelessWidget {
 }
 
 class _MoodShareRow extends StatelessWidget {
-  const _MoodShareRow(
-      {required this.share, required this.color, required this.label});
+  const _MoodShareRow({
+    required this.share,
+    required this.color,
+    required this.label,
+    required this.onTap,
+  });
 
   final WeeklyMoodShare share;
   final Color color;
   final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 88,
-          child: Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: DesignTokens.ink)),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: share.fraction.clamp(0.05, 1.0),
-              minHeight: 8,
-              backgroundColor: DesignTokens.panelAlt,
-              color: color,
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 88,
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: DesignTokens.ink)),
             ),
-          ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: share.fraction.clamp(0.05, 1.0),
+                  minHeight: 8,
+                  backgroundColor: DesignTokens.panelAlt,
+                  color: color,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text('${(share.fraction * 100).round()}%',
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: DesignTokens.muted)),
+            const SizedBox(width: 2),
+            Icon(Icons.chevron_right_rounded,
+                size: 16, color: DesignTokens.muted),
+          ],
         ),
-        const SizedBox(width: 10),
-        Text('${(share.fraction * 100).round()}%',
-            style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-                color: DesignTokens.muted)),
-      ],
+      ),
     );
   }
 }
@@ -1022,9 +1053,18 @@ class _RecentPlayTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           onTap: () {
             final state = context.read<MoodTubeState>();
-            state.startPlayback(entry.item, queue: queue, moodId: entry.moodId);
+            state.startPlayback(
+              entry.item,
+              queue: queue,
+              moodId: entry.moodId,
+              fullPlayer: true,
+            );
             Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => PlayerScreen(item: entry.item, queue: queue)));
+                builder: (_) => PlayerScreen(
+                      item: entry.item,
+                      queue: queue,
+                      moodId: entry.moodId,
+                    )));
           },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1054,7 +1094,7 @@ class _RecentPlayTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: DesignTokens.muted)),
             ],

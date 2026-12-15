@@ -150,10 +150,60 @@ class AppText {
         'This video is restricted and has been skipped.',
         '此视频受限，已自动跳过。',
       );
+  String get playErrorNoNext => _pick(
+        '이 영상은 재생할 수 없어 차단되었습니다.',
+        'This video cannot be played and has been blocked.',
+        '此视频无法播放，已被屏蔽。',
+      );
   String get playErrorGeneric => _pick(
         '오류가 발생하여 다음 곡을 재생합니다.',
         'An error occurred. Playing the next video.',
         '发生错误。正在播放下一个视频。',
+      );
+
+  // v0.3.8: Sleep timer, queue controls, sharing, history reset, UI polish
+  String get sleepTimer => _pick('슬립 타이머', 'Sleep timer', '定时关闭');
+  String get sleepTimerHelp => _pick(
+      '지정한 시간이 지나면 음악을 부드럽게 멈춥니다.',
+      'Gently fades out and pauses playback when time is up.',
+      '到达设定时间后渐弱并暂停播放。');
+  String get sleepTimerOff => _pick('타이머 끄기', 'Turn off', '关闭定时');
+  String sleepTimerMinutes(int minutes) =>
+      _pick('$minutes분', '$minutes min', '$minutes分钟');
+  String sleepTimerSet(int minutes) => _pick(
+      '$minutes분 후 재생이 멈춥니다.',
+      'Playback will pause in $minutes min.',
+      '将在 $minutes 分钟后暂停播放。');
+  String get sleepTimerCanceled =>
+      _pick('슬립 타이머를 해제했습니다.', 'Sleep timer canceled.', '已取消定时关闭。');
+  String get sleepTimerFinished =>
+      _pick('슬립 타이머가 종료되어 재생을 멈췄습니다.', 'Sleep timer ended. Playback paused.',
+          '定时时间到，已暂停播放。');
+  String get upNext => _pick('다음 재생 목록', 'Up next', '接下来播放');
+  String get previousTrack => _pick('이전 플레이리스트', 'Previous playlist', '上一个播放列表');
+  String get nextTrack => _pick('다음 플레이리스트', 'Next playlist', '下一个播放列表');
+  String get share => _pick('공유', 'Share', '分享');
+  String get shareCopied =>
+      _pick('플레이리스트 링크를 복사했습니다.', 'Playlist link copied.', '已复制播放列表链接。');
+  String shareMessage(String title, String url) =>
+      '$title\n$url';
+  String get retry => _pick('다시 시도', 'Retry', '重试');
+  String get close => _pick('닫기', 'Close', '关闭');
+  String get clearSearch => _pick('검색어 지우기', 'Clear search', '清除搜索');
+  String get removeFromLibrary =>
+      _pick('보관함에서 삭제', 'Remove from library', '从收藏移除');
+  String get resetPlayHistoryLabel =>
+      _pick('최근 재생 기록 초기화', 'Clear Play History', '清除播放记录');
+  String get resetPlayHistoryHelp => _pick(
+        '최근 재생 목록과 이번 주 나의 무드 통계를 모두 초기화합니다.',
+        'Clear recently played tracks and reset your weekly mood report.',
+        '清除最近播放记录并重置本周心情分布统计。',
+      );
+  String get playHistoryCount => _pick('재생 기록 수', 'Recorded plays', '播放记录数');
+  String get resetPlayHistorySuccess => _pick(
+        '최근 재생 기록이 초기화되었습니다.',
+        'Play history cleared.',
+        '播放记录已清除。',
       );
 
   // v0.1.3: Reset play error blacklist options

@@ -36,7 +36,7 @@ class _MoodDialSheetState extends State<MoodDialSheet> {
     const dialMoods = dialMoodPresets;
     final selectedMood = dialMoods.any((m) => m.id == selected?.id)
         ? selected!
-        : dialMoods[dialMoods.length ~/ 2];
+        : defaultDialMoodForTime();
     return Container(
       decoration: BoxDecoration(
         color: DesignTokens.sheet,
@@ -68,7 +68,6 @@ class _MoodDialSheetState extends State<MoodDialSheet> {
                 onMoodSelected: (mood) => setState(() => selected = mood),
                 onPrimaryAction: () => _play(selectedMood),
                 isPrimaryBusy: isStarting,
-                showHeader: true,
                 showFooter: false,
               ),
               const SizedBox(height: 8),
@@ -93,11 +92,13 @@ class _MoodDialSheetState extends State<MoodDialSheet> {
         return;
       }
       final item = results.first;
-      state.startPlayback(item, queue: results, moodId: mood.id);
+      state.startPlayback(item,
+          queue: results, moodId: mood.id, fullPlayer: true);
       final navigator = Navigator.of(context);
       navigator.pop();
       navigator.push(MaterialPageRoute(
-          builder: (_) => PlayerScreen(item: item, queue: results)));
+          builder: (_) =>
+              PlayerScreen(item: item, queue: results, moodId: mood.id)));
     } finally {
       if (mounted) setState(() => isStarting = false);
     }
@@ -465,14 +466,12 @@ class _AuroraDialPaintCache {
   );
   late final SweepGradient gaugeBackgroundGradient = SweepGradient(
     startAngle: pi,
-    endAngle: pi * 2,
     colors: dark
         ? const [Color(0x14ffffff), Color(0x3dffffff), Color(0x14ffffff)]
         : const [Color(0x26ffffff), Color(0x66ffffff), Color(0x26ffffff)],
   );
   late final SweepGradient gaugeFillGradient = const SweepGradient(
     startAngle: pi,
-    endAngle: pi * 2,
     colors: DesignTokens.spectrum,
   );
   late final Paint haloPaint = Paint();

@@ -21,16 +21,26 @@ class ResultsScreen extends StatefulWidget {
 }
 
 class _ResultsScreenState extends State<ResultsScreen> {
-  late final Future<List<VideoItem>> resultsFuture;
+  late Future<List<VideoItem>> resultsFuture;
 
   @override
   void initState() {
     super.initState();
+    resultsFuture = _loadResults();
+  }
+
+  Future<List<VideoItem>> _loadResults() {
     final state = context.read<MoodTubeState>();
     final sourceText = widget.sourceText;
-    resultsFuture = sourceText == null || sourceText.isEmpty
+    return sourceText == null || sourceText.isEmpty
         ? state.searchMoodAndRemember(widget.mood)
         : state.searchTextAndRemember(sourceText);
+  }
+
+  void _retry() {
+    setState(() {
+      resultsFuture = _loadResults();
+    });
   }
 
   @override
@@ -69,9 +79,21 @@ class _ResultsScreenState extends State<ResultsScreen> {
                               height: 1.4,
                               fontWeight: FontWeight.w600)),
                       const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(text.tryAnotherMood),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: _retry,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: Text(text.retry),
+                          ),
+                          OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: Text(text.tryAnotherMood),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -100,9 +122,21 @@ class _ResultsScreenState extends State<ResultsScreen> {
                               height: 1.4,
                               fontWeight: FontWeight.w800)),
                       const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(text.tryAnotherMood),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        alignment: WrapAlignment.center,
+                        children: [
+                          FilledButton.icon(
+                            onPressed: _retry,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: Text(text.retry),
+                          ),
+                          OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: Text(text.tryAnotherMood),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -194,14 +228,38 @@ class VideoResultCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: CachedNetworkImage(
-                    imageUrl: item.thumbnailUrl,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => const ThumbnailFallback()),
+            GestureDetector(
+              onTap: () => _play(context),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CachedNetworkImage(
+                          imageUrl: item.thumbnailUrl,
+                          fit: BoxFit.cover,
+                          errorWidget: (_, __, ___) =>
+                              const ThumbnailFallback()),
+                      Center(
+                        child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.52),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                width: 1.5),
+                          ),
+                          child: const Icon(Icons.play_arrow_rounded,
+                              color: Colors.white, size: 30),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -243,14 +301,7 @@ class VideoResultCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: FilledButton.icon(
-                    onPressed: () {
-                      final playQueue = queue ?? [item];
-                      context.read<MoodTubeState>().startPlayback(item,
-                          queue: playQueue, moodId: moodId);
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) =>
-                              PlayerScreen(item: item, queue: playQueue)));
-                    },
+                    onPressed: () => _play(context),
                     icon: const Icon(Icons.play_arrow),
                     label: Text(text.play),
                   ),
@@ -261,5 +312,18 @@ class VideoResultCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _play(BuildContext context) {
+    final playQueue = queue ?? [item];
+    context.read<MoodTubeState>().startPlayback(
+          item,
+          queue: playQueue,
+          moodId: moodId,
+          fullPlayer: true,
+        );
+    Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) =>
+            PlayerScreen(item: item, queue: playQueue, moodId: moodId)));
   }
 }

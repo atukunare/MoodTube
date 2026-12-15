@@ -247,9 +247,9 @@ void main() {
   });
 
   test('AppText.published formats locale-neutral API date tokens', () {
-    final en = AppText('en');
-    final ko = AppText('ko');
-    final zh = AppText('zh');
+    const en = AppText('en');
+    const ko = AppText('ko');
+    const zh = AppText('zh');
     expect(en.published('rel:y:2'), '2 years ago');
     expect(ko.published('rel:y:2'), '2년 전');
     expect(zh.published('rel:y:2'), '2年前');
@@ -390,5 +390,135 @@ void main() {
     expect(libraryCategoryKey(studyEn), 'study');
     expect(libraryCategoryKey(likesDump), 'mood');
     expect(libraryCategoryKey(moodStamp), 'mood');
+  });
+
+  test('Chinese search queries match the intended mood presets', () {
+    expect(matchMood('雨夜爵士').id, 'rainy_night');
+    expect(matchMood('咖啡馆音乐').id, 'cafe_jazz');
+    expect(matchMood('编程专注音乐').id, 'study_work');
+    expect(matchMood('运动时的 EDM').id, 'workout_edm');
+    expect(matchMood('助眠钢琴').id, 'sleep_piano');
+  });
+
+  test('queue supports previous, next, jump, and preserves moodId', () async {
+    SharedPreferences.setMockInitialValues({});
+    final state = MoodTubeState();
+    const a = VideoItem(
+      videoId: 'q1',
+      title: 'First',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 1000,
+      publishedText: '최근',
+      tags: ['카페'],
+      score: 90,
+    );
+    const b = VideoItem(
+      videoId: 'q2',
+      title: 'Second',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 1000,
+      publishedText: '최근',
+      tags: ['카페'],
+      score: 80,
+    );
+    const c = VideoItem(
+      videoId: 'q3',
+      title: 'Third',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 1000,
+      publishedText: '최근',
+      tags: ['카페'],
+      score: 70,
+    );
+
+    state.startPlayback(a, queue: const [a, b, c], moodId: 'cafe_jazz', fullPlayer: true);
+    expect(state.fullPlayerActive, isTrue);
+    expect(state.currentMoodId, 'cafe_jazz');
+    expect(state.hasPreviousInQueue, isFalse);
+    expect(state.hasNextInQueue, isTrue);
+
+    final jumped = state.jumpToQueueIndex(2);
+    expect(jumped?.videoId, 'q3');
+    expect(state.hasPreviousInQueue, isTrue);
+    expect(state.hasNextInQueue, isFalse);
+
+    final prev = state.stepToPreviousInQueue();
+    expect(prev?.videoId, 'q2');
+    expect(state.currentMoodId, 'cafe_jazz');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(state.playHistory.first.moodId, 'cafe_jazz');
+  });
+
+  test('sleep timer tracks remaining time, cancels, and triggers pause token', () async {
+    final state = MoodTubeState();
+    expect(state.hasSleepTimer, isFalse);
+    expect(state.sleepRemaining, isNull);
+
+    state.setSleepTimer(const Duration(minutes: 15));
+    expect(state.hasSleepTimer, isTrue);
+    expect(state.sleepRemaining!.inMinutes, greaterThanOrEqualTo(14));
+
+    state.cancelSleepTimer();
+    expect(state.hasSleepTimer, isFalse);
+    expect(state.sleepRemaining, isNull);
+
+    final beforeToken = state.sleepPauseToken;
+    state.setSleepTimer(const Duration(milliseconds: 200));
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    expect(state.hasSleepTimer, isFalse);
+    expect(state.sleepPauseToken, beforeToken + 1);
+    state.dispose();
+  });
+
+  test('clearPlayHistory wipes recent plays and weekly mood stats', () async {
+    SharedPreferences.setMockInitialValues({});
+    final state = MoodTubeState();
+    await state.load();
+    const item = VideoItem(
+      videoId: 'clear-1',
+      title: 'Rainy jazz',
+      channelTitle: 'MoodTube',
+      durationSeconds: 3600,
+      viewCount: 5000,
+      publishedText: '최근',
+      tags: ['비'],
+      score: 80,
+    );
+    state.startPlayback(item, moodId: 'rainy_night');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(state.playHistory, isNotEmpty);
+
+    await state.clearPlayHistory();
+    expect(state.playHistory, isEmpty);
+    expect(state.recentPlays, isEmpty);
+    expect(state.weeklyPlayCount, 0);
+  });
+
+  test('defaultDialMoodForTime varies by hour of day', () {
+    expect(defaultDialMoodForTime(DateTime(2026, 12, 15, 8)).id, 'mood_calm');
+    expect(
+        defaultDialMoodForTime(DateTime(2026, 12, 15, 14)).id, 'mood_energetic');
+    expect(defaultDialMoodForTime(DateTime(2026, 12, 15, 20)).id, 'mood_dreamy');
+    expect(defaultDialMoodForTime(DateTime(2026, 12, 15, 23)).id,
+        'mood_melancholy');
+  });
+
+  test('searchText invokes onApiFailure when API search throws or fails',
+      () async {
+    var failed = false;
+    final results = await YouTubeSearchService().searchText(
+      query: 'cafe jazz',
+      mood: moodPresets[1],
+      apiMode: true,
+      apiKey: 'invalid-test-key',
+      onApiFailure: () async {
+        failed = true;
+      },
+    );
+    expect(failed, isTrue);
+    expect(results, isNotEmpty);
   });
 }

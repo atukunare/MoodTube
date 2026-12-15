@@ -163,7 +163,11 @@ class CompactVideoRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: () {
             final playQueue = queue ?? [item];
-            context.read<MoodTubeState>().startPlayback(item, queue: playQueue);
+            context.read<MoodTubeState>().startPlayback(
+                  item,
+                  queue: playQueue,
+                  fullPlayer: true,
+                );
             Navigator.of(context).push(MaterialPageRoute(
                 builder: (_) => PlayerScreen(item: item, queue: playQueue)));
           },
@@ -227,6 +231,7 @@ class CompactVideoRow extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  tooltip: showDelete ? text.removeFromLibrary : text.play,
                   visualDensity: VisualDensity.compact,
                   onPressed: () =>
                       context.read<MoodTubeState>().toggleSaved(item),

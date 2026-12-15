@@ -60,6 +60,7 @@ class YouTubeSearchService {
     bool includeSpotlight = false,
     int searchCount = 0,
     String spotlightChannel = 'Scapetune',
+    Future<void> Function()? onApiFailure,
   }) async {
     if (apiMode && apiKey.isNotEmpty) {
       try {
@@ -69,6 +70,16 @@ class YouTubeSearchService {
           mood: mood,
           sourceQuery: query,
         );
+        if (results.isEmpty) {
+          await onApiFailure?.call();
+          return offlineResultsForQuery(
+            query,
+            mood: mood,
+            includeSpotlight: includeSpotlight,
+            searchCount: searchCount,
+            spotlightChannel: spotlightChannel,
+          );
+        }
         if (includeSpotlight) {
           // Use the offline Scapetune catalog for the spotlight slot so each
           // Explore search spends only one search.list unit (not two +
@@ -80,6 +91,7 @@ class YouTubeSearchService {
         }
         return results;
       } catch (_) {
+        await onApiFailure?.call();
         return offlineResultsForQuery(
           query,
           mood: mood,
@@ -257,7 +269,8 @@ class YouTubeSearchService {
   int _queryScoreTitle(String title, String query) {
     final lowerTitle = title.toLowerCase();
     var score = 0;
-    for (final token in query.toLowerCase().split(RegExp(r'[^a-z0-9가-힣]+'))) {
+    for (final token
+        in query.toLowerCase().split(RegExp(r'[^a-z0-9가-힣\u4e00-\u9fff]+'))) {
       if (token.length < 2) continue;
       if (lowerTitle.contains(token)) score += token.length > 3 ? 14 : 7;
     }

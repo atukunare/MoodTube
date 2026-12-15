@@ -6,7 +6,7 @@ import 'package:moodtube/services/search_service.dart';
 
 // 카탈로그의 모든 videoId는 실존 영상이어야 한다(죽은 ID는 회색 썸네일과
 // 재생 오류를 만든다). 전체 검증: tools/check_catalog.sh (oEmbed 200 + 썸네일).
-// 마지막 전수 검증: 2026-07-05. 고유 ID 확장: 2026-07-10.
+// 마지막 전수 검증: 2026-12-15. Scapetune 최신화 및 에너지 무드 장시간 플리 보강.
 final mockCatalog = <String, List<VideoItem>>{
   'study_work': [
     mockVideo('TURbeWK2wwg', '4 A.M Study Session [lofi hip hop]', 'Lofi Girl',
@@ -111,8 +111,8 @@ final mockCatalog = <String, List<VideoItem>>{
         8900000,
         '최근',
         ['운동', '하우스', '신나는']),
-    mockVideo('gCYcHz2k5x0', 'Martin Garrix - Animals (Official Video)',
-        'STMPD RCRDS', 305, 98000000, '1년 전', ['헬스', 'EDM']),
+    mockVideo('4xDzrJKXOOY', 'synthwave radio - beats to chill/game to',
+        'Lofi Girl', 28800, 85000000, '최근', ['운동', '러닝', 'EDM']),
     mockVideo(
         '41RxXpCO8UU',
         'SYSTEM OVERRIDE Vol.01 | Dark Drum & Bass / Dubstep',
@@ -121,6 +121,14 @@ final mockCatalog = <String, List<VideoItem>>{
         112000,
         '최근',
         ['Scapetune', '운동', 'EDM', '파티']),
+    mockVideo(
+        'jJIwFAoX0m4',
+        'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
+        'Scapetune',
+        21600,
+        95000,
+        '최근',
+        ['Scapetune', '운동', '에너지', '록']),
   ],
   'drive': [
     mockVideo(
@@ -295,10 +303,24 @@ final mockCatalog = <String, List<VideoItem>>{
         6100000,
         '최근',
         ['팝', '신나는']),
-    mockVideo('gCYcHz2k5x0', 'Martin Garrix - Animals (Official Video)',
-        'STMPD RCRDS', 305, 98000000, '1년 전', ['팝', 'EDM']),
+    mockVideo(
+        'OzKUedjdHiM',
+        'scapetune radio chill music stream | lo-fi, city pop, soft pop playlist',
+        'Scapetune',
+        14400,
+        140000,
+        '최근',
+        ['Scapetune', '팝', '로파이']),
     mockVideo('lFcSrYw-ARY', 'soft pop morning playlist', 'Morning Table', 5400,
         1250000, '1년 전', ['팝']),
+    mockVideo(
+        '9UMxZofMNbA',
+        'Chillout Lounge - Calm & Relaxing Background Music',
+        'The Good Life Radio x Sensual Musique',
+        14400,
+        8900000,
+        '최근',
+        ['팝', '신나는']),
     mockVideo(
         'BIQ20PFQdPY',
         'THE WORLD IS ONE STADIUM | Global Football Anthems 2026',
@@ -310,15 +332,31 @@ final mockCatalog = <String, List<VideoItem>>{
   ],
   'rock_energy': [
     mockVideo(
-        '36YnV9STBqc',
-        'The Good Life Radio - 24/7 Relax House, Chillout & Happy Music',
-        'The Good Life Radio',
-        14400,
-        6100000,
+        'jJIwFAoX0m4',
+        'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
+        'Scapetune',
+        21600,
+        95000,
         '최근',
-        ['에너지', '운동']),
-    mockVideo('gCYcHz2k5x0', 'Martin Garrix - Animals (Official Video)',
-        'STMPD RCRDS', 305, 98000000, '1년 전', ['에너지', 'EDM']),
+        ['Scapetune', '록', '에너지', '운동']),
+    mockVideo(
+        'Ez4Vey0kKNE',
+        'STREET STATIC | LAST EXIT BASEMENT Vol. 02 | Street Punk, Ska & Hardcore',
+        'Scapetune',
+        5400,
+        68000,
+        '최근',
+        ['Scapetune', '록', '에너지']),
+    mockVideo(
+        'kLtjge1aNiY',
+        'ALL NIGHT PUNK RADIO | Vol. 01 + 02 | 6 Hour Live',
+        'Scapetune',
+        21600,
+        82000,
+        '최근',
+        ['Scapetune', '록', '에너지', '운동']),
+    mockVideo('4xDzrJKXOOY', 'synthwave radio - beats to chill/game to',
+        'Lofi Girl', 28800, 85000000, '최근', ['에너지', '록']),
     mockVideo(
         '41RxXpCO8UU',
         'SYSTEM OVERRIDE Vol.01 | Dark Drum & Bass / Dubstep',
@@ -443,8 +481,22 @@ final mockCatalog = <String, List<VideoItem>>{
         6100000,
         '최근',
         ['파티', '댄스']),
-    mockVideo('gCYcHz2k5x0', 'Martin Garrix - Animals (Official Video)',
-        'STMPD RCRDS', 305, 98000000, '1년 전', ['댄스', 'EDM']),
+    mockVideo(
+        '9UMxZofMNbA',
+        'Chillout Lounge - Calm & Relaxing Background Music',
+        'The Good Life Radio x Sensual Musique',
+        14400,
+        8900000,
+        '최근',
+        ['파티', '댄스', '신나는']),
+    mockVideo(
+        '41RxXpCO8UU',
+        'SYSTEM OVERRIDE Vol.01 | Dark Drum & Bass / Dubstep',
+        'Scapetune',
+        3600,
+        112000,
+        '최근',
+        ['Scapetune', '파티', '댄스', 'EDM']),
     mockVideo(
         'BIQ20PFQdPY',
         'THE WORLD IS ONE STADIUM | Global Football Anthems 2026',
@@ -539,7 +591,7 @@ VideoItem spotlightVideoForQuery(String query, MoodPreset mood,
     bool Function(String)? isBlacklisted}) {
   final seed = query.isEmpty ? mood.id : query;
   // Rotate daily so a different Scapetune video is featured each day.
-  final day = DateTime.now().difference(DateTime(2026, 1, 1)).inDays;
+  final day = DateTime.now().difference(DateTime(2026)).inDays;
   final index = (seed.codeUnits.fold<int>(0, (sum, unit) => sum + unit) + day) %
       _scapetuneSpotlights.length;
 
@@ -583,8 +635,32 @@ List<VideoItem> scapetuneSpotlightQueue(
 }
 
 // Real videos from the @my_scapetune channel (channel id UCCZge1CJ4Z-gcfEVRIAihzA),
-// fetched 2026-06-07. Refresh periodically with tools/fetch_scapetune.sh.
+// refreshed 2026-12-15 with tools/fetch_scapetune.sh.
 final _scapetuneSpotlights = [
+  mockVideo(
+      'OzKUedjdHiM',
+      'scapetune radio ☁️ chill music stream | lo-fi, city pop, soft pop playlist',
+      'Scapetune',
+      14400,
+      140000,
+      '최근',
+      ['Scapetune', '로파이', '팝']),
+  mockVideo(
+      'jJIwFAoX0m4',
+      'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
+      'Scapetune',
+      21600,
+      95000,
+      '최근',
+      ['Scapetune', '록', '운동']),
+  mockVideo(
+      'Ez4Vey0kKNE',
+      'STREET STATIC | LAST EXIT BASEMENT Vol. 02 | Street Punk, Ska & Hardcore',
+      'Scapetune',
+      5400,
+      68000,
+      '최근',
+      ['Scapetune', '록', '에너지']),
   mockVideo(
       'DMgcQptIbMc',
       'scapetune radio ☁️ chill music stream | lo-fi, city pop',

@@ -34,7 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() => _versionLabel = info.version);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _versionLabel = '0.3.7');
+      setState(() => _versionLabel = '0.3.8');
     }
   }
 
@@ -55,62 +55,79 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SettingFieldShell(
             label: text.language,
             helper: text.languageHelp,
-            child: DropdownButtonFormField<String>(
-              key: ValueKey(state.languageCode),
-              initialValue: state.languageCode,
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                isDense: true,
-              ),
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: DesignTokens.ink),
-              dropdownColor: DesignTokens.cream,
-              items: languageOptions
-                  .map((option) => DropdownMenuItem(
-                        value: option.code,
-                        child: Text(option.label(text)),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: languageOptions
+                  .map((option) => ChoiceChip(
+                        label: Text(option.label(text)),
+                        selected: state.languageCode == option.code,
+                        onSelected: (_) => state.setLanguageCode(option.code),
                       ))
                   .toList(),
-              onChanged: (value) {
-                if (value != null) state.setLanguageCode(value);
-              },
             ),
           ),
           const SizedBox(height: 18),
           SettingFieldShell(
             label: text.theme,
             helper: text.themeHelp,
-            child: DropdownButtonFormField<ThemeMode>(
-              key: ValueKey(state.themeMode),
-              initialValue: state.themeMode,
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                isDense: true,
-              ),
-              style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                  color: DesignTokens.ink),
-              dropdownColor: DesignTokens.cream,
-              items: [
-                DropdownMenuItem(
-                    value: ThemeMode.system, child: Text(text.themeSystem)),
-                DropdownMenuItem(
-                    value: ThemeMode.light, child: Text(text.themeLight)),
-                DropdownMenuItem(
-                    value: ThemeMode.dark, child: Text(text.themeDark)),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  label: Text(text.themeSystem),
+                  selected: state.themeMode == ThemeMode.system,
+                  onSelected: (_) => state.setThemeMode(ThemeMode.system),
+                ),
+                ChoiceChip(
+                  label: Text(text.themeLight),
+                  selected: state.themeMode == ThemeMode.light,
+                  onSelected: (_) => state.setThemeMode(ThemeMode.light),
+                ),
+                ChoiceChip(
+                  label: Text(text.themeDark),
+                  selected: state.themeMode == ThemeMode.dark,
+                  onSelected: (_) => state.setThemeMode(ThemeMode.dark),
+                ),
               ],
-              onChanged: (value) {
-                if (value != null) state.setThemeMode(value);
-              },
+            ),
+          ),
+          const SizedBox(height: 18),
+          SettingFieldShell(
+            label: text.resetPlayHistoryLabel,
+            helper: text.resetPlayHistoryHelp,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${text.playHistoryCount}: ${state.playHistory.length}',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: DesignTokens.ink,
+                    ),
+                  ),
+                ),
+                OutlinedButton(
+                  onPressed: state.playHistory.isEmpty
+                      ? null
+                      : () async {
+                          await state.clearPlayHistory();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  content: Text(text.resetPlayHistorySuccess)),
+                            );
+                          }
+                        },
+                  style: OutlinedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                  child: Text(text.resetButtonText),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 18),

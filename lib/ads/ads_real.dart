@@ -56,12 +56,14 @@ Future<void> _requestConsentThenInit() async {
   }
 }
 
-Widget smartPickAd() => const _NativeAdSlot();
+Widget smartPickAd() =>
+    _NativeAdSlot(key: ValueKey('smart_ad_${DesignTokens.isDark}'));
 
-Widget resultsListAd() => const _NativeAdSlot();
+Widget resultsListAd() =>
+    _NativeAdSlot(key: ValueKey('results_ad_${DesignTokens.isDark}'));
 
 class _NativeAdSlot extends StatefulWidget {
-  const _NativeAdSlot();
+  const _NativeAdSlot({super.key});
 
   @override
   State<_NativeAdSlot> createState() => _NativeAdSlotState();
@@ -82,7 +84,10 @@ class _NativeAdSlotState extends State<_NativeAdSlot> {
         onAdLoaded: (_) {
           if (mounted) setState(() => _loaded = true);
         },
-        onAdFailedToLoad: (ad, error) => ad.dispose(),
+        onAdFailedToLoad: (ad, error) {
+          ad.dispose();
+          if (_ad == ad) _ad = null;
+        },
       ),
       // Built-in template (no native Android layout needed).
       nativeTemplateStyle: NativeTemplateStyle(
@@ -111,6 +116,7 @@ class _NativeAdSlotState extends State<_NativeAdSlot> {
   @override
   void dispose() {
     _ad?.dispose();
+    _ad = null;
     super.dispose();
   }
 

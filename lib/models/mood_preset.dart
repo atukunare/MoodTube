@@ -37,6 +37,7 @@ class MoodPreset {
     required this.category,
     required this.koreanKeywords,
     required this.englishKeywords,
+    this.chineseKeywords = const [],
     required this.queries,
   });
 
@@ -47,9 +48,11 @@ class MoodPreset {
   final String category;
   final List<String> koreanKeywords;
   final List<String> englishKeywords;
+  final List<String> chineseKeywords;
   final List<String> queries;
 
-  List<String> get allKeywords => [...koreanKeywords, ...englishKeywords];
+  List<String> get allKeywords =>
+      [...koreanKeywords, ...englishKeywords, ...chineseKeywords];
 }
 
 const moodPresets = [
@@ -68,6 +71,7 @@ const moodPresets = [
       'deep focus',
       'no lyrics'
     ],
+    chineseKeywords: ['学习', '工作', '专注', '编程', '代码', '自习', '看书'],
     queries: [
       'lofi study playlist',
       'deep focus music',
@@ -83,6 +87,7 @@ const moodPresets = [
     description: '카페에 앉아 있는 듯 잔잔한 플레이리스트입니다.',
     koreanKeywords: ['카페', '재즈', '브런치', '커피', '잔잔한'],
     englishKeywords: ['cafe', 'jazz', 'coffee shop', 'relaxing', 'bossa nova'],
+    chineseKeywords: ['咖啡', '咖啡馆', '爵士', '早午餐', '轻松'],
     queries: [
       'cafe jazz playlist',
       'coffee shop jazz music',
@@ -98,6 +103,7 @@ const moodPresets = [
     description: '비 오는 밤에 어울리는 플레이리스트입니다.',
     koreanKeywords: ['비', '비오는', '밤', '감성', '차분한', '우울'],
     englishKeywords: ['rainy night', 'rain', 'calm', 'jazz', 'lofi', 'piano'],
+    chineseKeywords: ['雨', '雨夜', '下雨', '夜晚', '安静', '忧郁'],
     queries: [
       'rainy night jazz playlist',
       'rainy lofi music',
@@ -120,6 +126,7 @@ const moodPresets = [
       'phonk',
       'high energy'
     ],
+    chineseKeywords: ['运动', '健身', '跑步', '电音', '高能', '锻炼', '燃脂'],
     queries: [
       'workout edm mix',
       'gym phonk playlist',
@@ -135,6 +142,7 @@ const moodPresets = [
     description: '도로 위 기분을 살려주는 플레이리스트입니다.',
     koreanKeywords: ['드라이브', '여행', '도로', '여름'],
     englishKeywords: ['drive', 'road trip', 'city pop', 'synthwave', 'summer'],
+    chineseKeywords: ['驾车', '开车', '旅行', '公路', '兜风', '夏天'],
     queries: [
       'city pop drive playlist',
       'synthwave road trip mix',
@@ -150,6 +158,7 @@ const moodPresets = [
     description: '잠들기 전 편안하게 틀어두기 좋은 플레이리스트입니다.',
     koreanKeywords: ['수면', '잠', '휴식', '명상', '편안한'],
     englishKeywords: ['sleep', 'piano', 'ambient', 'healing', 'relaxing'],
+    chineseKeywords: ['睡眠', '睡觉', '助眠', '休息', '钢琴', '轻柔'],
     queries: [
       'sleep piano music',
       'relaxing piano playlist',
@@ -165,6 +174,7 @@ const moodPresets = [
     description: '하루를 산뜻하게 열어주는 플레이리스트입니다.',
     koreanKeywords: ['아침', '시작', '산뜻한', '상쾌한'],
     englishKeywords: ['morning', 'fresh', 'acoustic', 'soft pop'],
+    chineseKeywords: ['清晨', '早晨', '早上', '清爽', '开始'],
     queries: [
       'morning acoustic playlist',
       'fresh morning music',
@@ -179,6 +189,7 @@ const moodPresets = [
     description: '늦은 밤 조용히 듣기 좋은 플레이리스트입니다.',
     koreanKeywords: ['밤', '새벽', '감성', '조용한'],
     englishKeywords: ['late night', 'chill', 'lofi', 'jazz', 'ambient'],
+    chineseKeywords: ['深夜', '凌晨', '熬夜', '情绪', '安静'],
     queries: [
       'late night lofi playlist',
       'chill night music',
@@ -193,6 +204,7 @@ const moodPresets = [
     description: '가볍게 틀어두기 좋은 로파이/칠 플레이리스트입니다.',
     koreanKeywords: ['로파이', '칠', '차분한', '집중'],
     englishKeywords: ['lofi', 'chill', 'chillhop', 'beats', 'relax'],
+    chineseKeywords: ['轻松', '低保真', '慢节奏', '惬意'],
     queries: ['chill lofi playlist', 'lofi beats mix', 'chillhop playlist'],
   ),
   MoodPreset(
@@ -203,6 +215,7 @@ const moodPresets = [
     description: '집중과 독서에 어울리는 클래식 플레이리스트입니다.',
     koreanKeywords: ['클래식', '피아노', '독서', '집중'],
     englishKeywords: ['classical', 'piano', 'reading', 'focus', 'mozart'],
+    chineseKeywords: ['古典', '莫扎特', '贝多芬', '巴赫', '阅读', '交响'],
     queries: [
       'classical music for focus playlist',
       'piano reading music 2 hours'
@@ -216,6 +229,7 @@ const moodPresets = [
     description: '가볍고 익숙한 팝 감성 플레이리스트입니다.',
     koreanKeywords: ['케이팝', '팝', '아이돌', '신나는'],
     englishKeywords: ['kpop', 'pop', 'hits', 'idol', 'upbeat'],
+    chineseKeywords: ['流行', '韩流', '偶像', '热门', '轻快'],
     queries: ['kpop playlist', 'pop hits playlist', 'upbeat pop mix'],
   ),
   MoodPreset(
@@ -226,6 +240,7 @@ const moodPresets = [
     description: '에너지가 필요한 순간에 어울리는 록 플레이리스트입니다.',
     koreanKeywords: ['록', '메탈', '밴드', '에너지'],
     englishKeywords: ['rock', 'metal', 'band', 'energy', 'alternative'],
+    chineseKeywords: ['摇滚', '金属', '乐队', '能量'],
     queries: [
       'rock energy playlist',
       'alternative rock mix',
@@ -240,6 +255,7 @@ const moodPresets = [
     description: '명상과 호흡에 어울리는 앰비언트 플레이리스트입니다.',
     koreanKeywords: ['명상', '호흡', '앰비언트', '휴식'],
     englishKeywords: ['meditation', 'ambient', 'breathing', 'calm', 'healing'],
+    chineseKeywords: ['冥想', '呼吸', '氛围', '静心', '疗愈', '瑜伽'],
     queries: [
       'ambient meditation playlist',
       'breathing music mix',
@@ -260,6 +276,7 @@ const moodPresets = [
       'electronic',
       'background'
     ],
+    chineseKeywords: ['游戏', '电竞', '赛博', '背景'],
     queries: ['gaming focus music playlist', 'cyberpunk background music mix'],
   ),
   MoodPreset(
@@ -270,6 +287,7 @@ const moodPresets = [
     description: '요리하거나 집안일할 때 틀기 좋은 플레이리스트입니다.',
     koreanKeywords: ['요리', '집안일', '보사노바', '카페'],
     englishKeywords: ['cooking', 'bossa nova', 'kitchen', 'brunch', 'jazz'],
+    chineseKeywords: ['烹饪', '做饭', '厨房', '家务', '波萨'],
     queries: ['cooking bossa nova playlist', 'kitchen jazz music mix'],
   ),
   MoodPreset(
@@ -280,6 +298,7 @@ const moodPresets = [
     description: '조용히 감정에 잠기고 싶을 때 어울리는 플레이리스트입니다.',
     koreanKeywords: ['슬픈', '발라드', '감성', '이별'],
     englishKeywords: ['sad', 'ballad', 'emotional', 'heartbreak', 'quiet'],
+    chineseKeywords: ['伤感', '悲伤', '抒情', '情歌', '失恋'],
     queries: [
       'sad ballad playlist',
       'emotional songs playlist',
@@ -294,6 +313,7 @@ const moodPresets = [
     description: '자연 소리와 함께 쉬고 싶을 때 어울리는 플레이리스트입니다.',
     koreanKeywords: ['자연', '숲', '비', '파도', '휴식'],
     englishKeywords: ['nature', 'forest', 'rain sounds', 'ocean', 'relaxing'],
+    chineseKeywords: ['自然', '森林', '海浪', '鸟鸣', '白噪音', '雨声'],
     queries: [
       'nature sounds playlist',
       'forest rain sounds 3 hours',
@@ -308,6 +328,7 @@ const moodPresets = [
     description: '기분을 올리고 싶을 때 어울리는 댄스 플레이리스트입니다.',
     koreanKeywords: ['파티', '댄스', '신나는', '클럽'],
     englishKeywords: ['party', 'dance', 'club', 'edm', 'upbeat'],
+    chineseKeywords: ['派对', '舞曲', '狂欢', '蹦迪'],
     queries: ['party dance playlist', 'club music mix', 'upbeat dance hits'],
   ),
   MoodPreset(
@@ -318,6 +339,7 @@ const moodPresets = [
     description: '편안한 어쿠스틱/포크 감성 플레이리스트입니다.',
     koreanKeywords: ['어쿠스틱', '포크', '잔잔한', '기타'],
     englishKeywords: ['acoustic', 'folk', 'guitar', 'cozy', 'soft'],
+    chineseKeywords: ['原声', '民谣', '吉他', '温暖'],
     queries: ['acoustic folk playlist', 'cozy guitar music mix'],
   ),
   MoodPreset(
@@ -334,6 +356,7 @@ const moodPresets = [
       'epic',
       'orchestral'
     ],
+    chineseKeywords: ['电影', '配乐', '原声带', '史诗', '管弦'],
     queries: [
       'film score playlist',
       'cinematic soundtrack mix',
@@ -353,6 +376,7 @@ const dialMoodPresets = [
     description: '잔잔하고 조용한 음악으로 마음을 가라앉혀요.',
     koreanKeywords: ['차분', '잔잔', '조용', '휴식', '로파이'],
     englishKeywords: ['calm', 'peaceful', 'relax', 'quiet', 'lofi'],
+    chineseKeywords: ['平静', '安静', '放松', '舒缓'],
     queries: [
       'calm relaxing music playlist',
       'peaceful lofi playlist',
@@ -368,6 +392,7 @@ const dialMoodPresets = [
     description: '차분히 가라앉은 감성에 어울리는 음악이에요.',
     koreanKeywords: ['우울', '감성', '슬픈', '발라드', '비'],
     englishKeywords: ['melancholy', 'sad', 'emotional', 'ballad', 'rainy'],
+    chineseKeywords: ['忧郁', '伤感', '抒情', '雨'],
     queries: [
       'sad emotional playlist',
       'melancholy piano playlist',
@@ -389,6 +414,7 @@ const dialMoodPresets = [
       'ethereal',
       'chillwave'
     ],
+    chineseKeywords: ['梦幻', '迷幻', '氛围', '空间感'],
     queries: [
       'dreamy ambient playlist',
       'dream pop playlist',
@@ -404,6 +430,7 @@ const dialMoodPresets = [
     description: '활기를 끌어올리는 에너지 넘치는 음악이에요.',
     koreanKeywords: ['에너지', '활기', '업비트', '운동', '동기부여'],
     englishKeywords: ['energetic', 'upbeat', 'workout', 'motivation', 'pump'],
+    chineseKeywords: ['活力', '能量', '运动', '提神'],
     queries: [
       'energetic upbeat playlist',
       'workout motivation music',
@@ -419,6 +446,7 @@ const dialMoodPresets = [
     description: '신나고 텐션을 올려주는 음악이에요.',
     koreanKeywords: ['신나는', '파티', '댄스', '텐션', '흥'],
     englishKeywords: ['exciting', 'party', 'dance', 'hype', 'feel good'],
+    chineseKeywords: ['兴奋', '派对', '舞曲', '嗨'],
     queries: [
       'party dance hits playlist',
       'feel good upbeat songs',
@@ -444,6 +472,40 @@ Color atmosphereAccent(String id) {
     default:
       return DesignTokens.violet;
   }
+}
+
+/// Suggest an initial dial mood based on time of day so the home screen feels
+/// alive whenever the user opens it.
+MoodPreset defaultDialMoodForTime([DateTime? now]) {
+  final hour = (now ?? DateTime.now()).hour;
+  final id = switch (hour) {
+    >= 6 && < 12 => 'mood_calm',
+    >= 12 && < 18 => 'mood_energetic',
+    >= 18 && < 22 => 'mood_dreamy',
+    _ => 'mood_melancholy',
+  };
+  return dialMoodPresets.firstWhere(
+    (m) => m.id == id,
+    orElse: () => dialMoodPresets[dialMoodPresets.length ~/ 2],
+  );
+}
+
+/// Look up any preset (activity or dial atmosphere) by its id.
+MoodPreset? findMoodById(String id) {
+  for (final m in moodPresets) {
+    if (m.id == id) return m;
+  }
+  for (final m in dialMoodPresets) {
+    if (m.id == id) return m;
+  }
+  return null;
+}
+
+/// Consistent accent color for any mood id (dial or activity).
+Color accentColorForMoodId(String id) {
+  if (id.startsWith('mood_')) return atmosphereAccent(id);
+  final idx = moodPresets.indexWhere((m) => m.id == id);
+  return DesignTokens.moodColor(idx >= 0 ? idx : 0);
 }
 
 // Maps each atmosphere/energy mood to the curated activity moods whose internal

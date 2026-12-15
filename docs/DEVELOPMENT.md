@@ -60,18 +60,27 @@ Scope: search and edit within this project folder unless an external path is exp
 
 ## 검색, 스마트 픽, 재생
 
-- API 모드: YouTube Data API + 긴 플레이리스트 의도. 실패 시 `mockCatalog` 폴백.
+- API 모드: YouTube Data API + 긴 플레이리스트 의도. 실패/빈 결과 시 일일 쿼터 롤백 후 `mockCatalog` 폴백.
+- 검색 매칭: 영어·한국어·중국어(간체) 키워드 및 CJK 토큰 지원.
 - 스마트 픽: 조회수 높은 긴 플레이리스트 우선 + Scapetune 스포트라이트 1개.
 - Scapetune: `https://www.youtube.com/@my_scapetune`
 - 일일 API 상한: `kDailyApiSearchLimit` = 12 (기기당). Explore 검색은 **검색 1회**만 API를 쓰고 스포트라이트는 오프라인 카탈로그를 사용합니다.
-- 재생 오류 시: 큐가 있으면 블랙리스트 후 다음 트랙 자동 스킵(홈/탐색/보관함/Scapetune 배너).
+- 재생 오류 시: 큐가 있으면 블랙리스트 후 다음 트랙 자동 스킵(홈/탐색/보관함/Scapetune 배너). 다음 곡이 없으면 `clearCurrentPlaying()`으로 미니플레이어를 정리합니다.
 
-## 재생 히스토리 · 주간 무드 (v0.3.6)
+## 슬립 타이머 · 재생 큐 · 공유 (v0.3.8)
+
+- **슬립 타이머**: `MoodTubeState`에서 15/30/60/90분 타이머를 관리(풀 플레이어·미니플레이어 공통). 종료 5초 전 볼륨 페이드아웃 후 자동 일시정지.
+- **재생 큐 컨트롤**: `PlayerScreen`에서 이전/다음 스킵 버튼과 인라인 "다음 재생 목록(Up Next)"으로 바로 트랙 전환 가능.
+- **공유**: `lib/services/share_service.dart` → `MainActivity.kt`의 `com.moodtube.app/share` MethodChannel로 Android 네이티브 공유 시트 호출(웹/테스트는 클립보드 폴백).
+- **시간대별 기본 무드**: `defaultDialMoodForTime()`으로 아침/오후/저녁/심야에 맞춰 다이얼 초기 무드 자동 제안.
+
+## 재생 히스토리 · 주간 무드 (v0.3.6+)
 
 - 재생 시작 시 `PlayHistoryEntry`(VideoItem + `playedAt` + `moodId`)를 `shared_preferences`에 저장 (최대 50).
-- 모델: `lib/models/play_history_entry.dart`. 상태 API: `playHistory` / `recentPlays` / `weeklyMoodDistribution`.
-- 홈 UI: **최근 재생** 가로 스크롤, **이번 주 나의 무드** 분포 바(최근 7일 재생 ≥ 3회일 때만).
-- moodId는 다이얼/결과에서 넘기고, 없으면 `lastSearchText` 또는 제목·태그로 `matchMood`.
+- 모델: `lib/models/play_history_entry.dart`. 상태 API: `playHistory` / `recentPlays` / `weeklyMoodDistribution` / `clearPlayHistory()`.
+- 홈 UI: **최근 재생** 가로 스크롤, **이번 주 나의 무드** 분포 바(최근 7일 재생 ≥ 3회일 때만, 각 행 탭 시 해당 무드 결과 화면으로 이동).
+- 설정 UI: 언어/테마 1탭 `ChoiceChip`, 재생 오류 차단 초기화, 최근 재생 기록 초기화.
+- moodId는 다이얼/결과/큐 전환 시 유지되며, 없으면 `lastSearchText` 또는 제목·태그로 `matchMood`.
 - 서버 전송 없음 — 기기 로컬만.
 
 ## YouTube API 키

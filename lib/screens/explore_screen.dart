@@ -37,19 +37,25 @@ class _ExploreScreenState extends State<ExploreScreen> {
               subtitle: text.smartMoodMatching,
               accent: DesignTokens.cobalt),
           const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: auroraPanelDecoration(color: DesignTokens.panel),
-            child: TextField(
-              controller: controller,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                labelText: text.searchHint,
-                border: const OutlineInputBorder(),
-              ),
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => _search(context),
+          TextField(
+            controller: controller,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search_rounded),
+              labelText: text.searchHint,
+              suffixIcon: controller.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: text.clearSearch,
+                      onPressed: () {
+                        controller.clear();
+                        setState(() {});
+                      },
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                    ),
             ),
+            textInputAction: TextInputAction.search,
+            onSubmitted: (_) => _search(context),
           ),
           const SizedBox(height: 14),
           SizedBox(

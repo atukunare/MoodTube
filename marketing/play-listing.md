@@ -1,10 +1,10 @@
-# Google Play listing copy (2026-08-28)
+# Google Play listing copy (2026-12-15)
 
 Package: `com.moodtube.app`
 Default language: English. Also fill Korean and Chinese (Simplified).
 Do not use emoji, ALL CAPS, "best"/"#1"/"free", or download CTAs in title or short description.
 
-**Status:** uploaded 2026-08-28. Production **0.3.7** is in review. The console header may still show the old English title `MoodTube : Music for your mood` until listing review publishes. Do not re-upload unless the copy below changes.
+**Status:** preparing **0.3.8+10** production release (2026-12-15). Listing copy unchanged since 0.3.7; upload new AAB and 0.3.8+10 release notes.
 
 ---
 
@@ -74,31 +74,31 @@ Privacy policy: https://legitstudio.cc/moodtube/privacy
 隐私政策：https://legitstudio.cc/moodtube/privacy
 ```
 
-## Release notes / What's new (this version 0.3.7+9)
+## Release notes / What's new (this version 0.3.8+10)
 
 ### en-US
 
 ```
-Tap the mini player to return to full screen. Home is less crowded, library filters work in every language, and empty screens now say what to do next.
+Added a sleep timer (15-90 min with gentle fade-out), previous/next queue controls with Up Next list, playlist sharing, and play history reset. Fixed player overlay repetition, Chinese search matching, and refreshed energy mood playlists.
 ```
 
 ### ko-KR
 
 ```
-미니플레이어를 누르면 전체 화면으로 돌아갑니다. 홈을 정리했고, 보관함 분류와 빈 화면 안내를 고쳤습니다.
+슬립 타이머(15~90분, 종료 전 페이드아웃), 플레이어 이전/다음 곡 스킵과 다음 재생 목록, 플레이리스트 공유, 재생 기록 초기화를 추가했습니다. 오버레이 반복 표시와 중국어 검색 매칭 버그를 고치고 카탈로그를 새로 채웠습니다.
 ```
 
 ### zh-CN
 
 ```
-点迷你播放器可回到全屏。首页更干净，收藏分类在各语言下都能对上，空白页会告诉你下一步。
+新增定时关闭（15-90分钟渐弱暂停）、播放器上下曲切换与接下来播放列表、歌单分享及清除播放记录。修复了悬浮层重复弹出与中文搜索匹配问题，并更新了能量心情歌单。
 ```
 
 ## Play Console upload notes
 
-- AAB: `dist/MoodTube-v0.3.7+9-release.aab`
-- Track: Production (same as v0.3.6). Do not create a new app.
-- Paste listing copy on Main store listing for en-US, ko-KR, zh-CN.
-- Paste release notes on the 0.3.7+9 production release.
+- AAB: `dist/MoodTube-v0.3.8+10-release.aab`
+- APK: `dist/MoodTube-v0.3.8+10-release.apk`
+- Track: Production (same as v0.3.7). Do not create a new app.
+- Paste release notes on the 0.3.8+10 production release (en-US, ko-KR, zh-CN).
 - Do not change screenshots, feature graphic, or Data safety in this pass unless the console blocks the release.
 - After upload, submit for review if the console offers it. Do not publish to a new country. Do not change the package name.

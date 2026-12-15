@@ -27,11 +27,12 @@ More assets: [marketing/README.md](marketing/README.md)
 
 ## Features
 
-- **Mood dial** — spin the spectrum dial to pick how you feel
+- **Mood dial** — spin the spectrum dial (time-of-day aware) to pick how you feel
 - **Smart picks** — long playlists ranked by mood, views, and duration
+- **Sleep timer & Up Next queue** — 15/30/60/90 min fade-out timer, skip controls, and playlist sharing
 - **Recent plays** — replay what you listened to recently (local history)
-- **Weekly mood report** — see your mood mix for the past 7 days
-- **Explore search** — free-text search with offline catalog fallback
+- **Weekly mood report** — see your mood mix for the past 7 days and jump into any mood
+- **Explore search** — free-text search (EN/KO/ZH) with offline catalog fallback
 - **Library** — bookmark favorites locally
 - **3 languages** — English, Korean, Chinese (Simplified)
 - **Light / dark theme** — follows system or manual override

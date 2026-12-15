@@ -144,7 +144,7 @@ class _ShellScreenState extends State<ShellScreen> {
     miniController = YoutubePlayerController(
       initialVideoId: item.videoId,
       flags: const YoutubePlayerFlags(
-          autoPlay: true, controlsVisibleAtStart: true, enableCaption: false),
+          controlsVisibleAtStart: true, enableCaption: false),
     );
     if (toDispose != null) {
       Future.microtask(() => toDispose.dispose());
@@ -250,10 +250,15 @@ class MiniPlayer extends StatefulWidget {
 
 class _MiniPlayerState extends State<MiniPlayer> {
   YoutubePlayerController? _listeningController;
+  MoodTubeState? _tubeState;
+  int _lastHandledSleepPauseToken = 0;
 
   @override
   void initState() {
     super.initState();
+    _tubeState = context.read<MoodTubeState>();
+    _lastHandledSleepPauseToken = _tubeState!.sleepPauseToken;
+    _tubeState!.addListener(_onStateChanged);
     _subscribeToController();
     _playAfterVisible();
   }
@@ -273,8 +278,33 @@ class _MiniPlayerState extends State<MiniPlayer> {
 
   @override
   void dispose() {
+    _tubeState?.removeListener(_onStateChanged);
     _unsubscribeFromController();
     super.dispose();
+  }
+
+  void _onStateChanged() {
+    if (!mounted) return;
+    final state = _tubeState;
+    if (state == null) return;
+    final remaining = state.sleepRemaining;
+    if (remaining != null &&
+        remaining.inSeconds > 0 &&
+        remaining.inSeconds <= 5) {
+      try {
+        widget.controller.setVolume((remaining.inSeconds * 20).clamp(10, 100));
+      } catch (_) {}
+    }
+    if (state.sleepPauseToken != _lastHandledSleepPauseToken) {
+      _lastHandledSleepPauseToken = state.sleepPauseToken;
+      try {
+        widget.controller.pause();
+        widget.controller.setVolume(100);
+      } catch (_) {}
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppText.of(context).sleepTimerFinished)),
+      );
+    }
   }
 
   void _subscribeToController() {
@@ -308,7 +338,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppText.of(context).playErrorRestricted)),
+        SnackBar(content: Text(AppText.of(context).playErrorNoNext)),
       );
       tubeState.clearCurrentPlaying();
     }
@@ -317,7 +347,8 @@ class _MiniPlayerState extends State<MiniPlayer> {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
-    final state = context.read<MoodTubeState>();
+    final state = context.watch<MoodTubeState>();
+    final sleepRemaining = state.sleepRemaining;
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
       decoration: BoxDecoration(
@@ -344,15 +375,45 @@ class _MiniPlayerState extends State<MiniPlayer> {
                 borderRadius: BorderRadius.circular(8),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 48),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(widget.item.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w800,
-                            color: DesignTokens.ink)),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(widget.item.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: DesignTokens.ink)),
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          if (sleepRemaining != null) ...[
+                            const Icon(Icons.bedtime_rounded,
+                                size: 12, color: DesignTokens.violet),
+                            const SizedBox(width: 3),
+                            Text(
+                              '${sleepRemaining.inMinutes}:${(sleepRemaining.inSeconds % 60).toString().padLeft(2, '0')} · ',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: DesignTokens.violet,
+                              ),
+                            ),
+                          ],
+                          Expanded(
+                            child: Text(widget.item.channelTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: DesignTokens.muted)),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -363,6 +424,7 @@ class _MiniPlayerState extends State<MiniPlayer> {
               onPressed: _openFullPlayer,
               icon: const Icon(Icons.keyboard_arrow_up_rounded)),
           IconButton(
+              tooltip: text.close,
               onPressed: state.clearCurrentPlaying,
               icon: const Icon(Icons.close)),
         ],
@@ -371,11 +433,14 @@ class _MiniPlayerState extends State<MiniPlayer> {
   }
 
   void _openFullPlayer() {
-    final queue = context.read<MoodTubeState>().playQueue;
+    final state = context.read<MoodTubeState>();
+    final queue = state.playQueue;
+    state.setFullPlayerActive(true);
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => PlayerScreen(
         item: widget.item,
         queue: queue.isEmpty ? [widget.item] : queue,
+        moodId: state.currentMoodId,
       ),
     ));
   }
@@ -408,7 +473,6 @@ class PremiumHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 6, 2, 6),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             width: 4,

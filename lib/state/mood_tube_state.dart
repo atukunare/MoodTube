@@ -34,6 +34,7 @@ class MoodTubeState extends ChangeNotifier {
   bool fullPlayerActive = false;
   List<VideoItem> _playQueue = [];
   int _playQueueIndex = 0;
+  String? _currentMoodId;
   int homeRefreshSeed = 0;
   bool apiMode =
       true; // use the YouTube API (gated by daily cap), else internal
@@ -53,12 +54,41 @@ class MoodTubeState extends ChangeNotifier {
   final Set<String> _blacklistedVideoIds = {};
   final List<PlayHistoryEntry> _playHistory = [];
 
+  // Sleep timer state (shared across full player and mini player).
+  Timer? _sleepTimer;
+  DateTime? _sleepEndsAt;
+  int _sleepPauseToken = 0;
+
   List<VideoItem> get saved => List.unmodifiable(_saved);
   List<VideoItem> get playQueue => List.unmodifiable(_playQueue);
   int get playQueueIndex => _playQueueIndex;
+  String? get currentMoodId => _currentMoodId;
   int get miniPlayerResumeToken => _miniPlayerResumeToken;
   List<String> get blacklistedVideoIds => _blacklistedVideoIds.toList();
   List<PlayHistoryEntry> get playHistory => List.unmodifiable(_playHistory);
+  bool get hasSleepTimer => _sleepEndsAt != null;
+  int get sleepPauseToken => _sleepPauseToken;
+
+  Duration? get sleepRemaining {
+    final endsAt = _sleepEndsAt;
+    if (endsAt == null) return null;
+    final diff = endsAt.difference(DateTime.now());
+    return diff.isNegative ? Duration.zero : diff;
+  }
+
+  bool get hasPreviousInQueue {
+    for (var i = _playQueueIndex - 1; i >= 0; i--) {
+      if (!_blacklistedVideoIds.contains(_playQueue[i].videoId)) return true;
+    }
+    return false;
+  }
+
+  bool get hasNextInQueue {
+    for (var i = _playQueueIndex + 1; i < _playQueue.length; i++) {
+      if (!_blacklistedVideoIds.contains(_playQueue[i].videoId)) return true;
+    }
+    return false;
+  }
 
   /// Unique recent plays for the home strip (newest first, de-duped by video).
   List<PlayHistoryEntry> get recentPlays {
@@ -181,7 +211,17 @@ class MoodTubeState extends ChangeNotifier {
   }
 
   /// Start playback with an optional skip-queue (used when a video errors).
-  void startPlayback(VideoItem item, {List<VideoItem>? queue, String? moodId}) {
+  /// Pass [fullPlayer] = true when immediately opening [PlayerScreen] so
+  /// ShellScreen doesn't create a throwaway mini-player controller for a frame.
+  void startPlayback(
+    VideoItem item, {
+    List<VideoItem>? queue,
+    String? moodId,
+    bool fullPlayer = false,
+  }) {
+    if (fullPlayer) {
+      fullPlayerActive = true;
+    }
     if (queue != null && queue.isNotEmpty) {
       _playQueue = List<VideoItem>.from(queue);
       final idx = _playQueue.indexWhere((v) => v.videoId == item.videoId);
@@ -192,11 +232,13 @@ class MoodTubeState extends ChangeNotifier {
       _playQueueIndex = 0;
       currentPlaying = item;
     }
+    _currentMoodId = _resolveMoodId(currentPlaying!, moodId);
     notifyListeners();
-    unawaited(_recordPlay(currentPlaying!, moodId: moodId));
+    unawaited(_recordPlay(currentPlaying!, moodId: _currentMoodId));
   }
 
-  /// Advance past the current (usually blacklisted) track. Returns null if none.
+  /// Advance past the current (usually blacklisted or skipped) track.
+  /// Returns null if none remains.
   VideoItem? advanceToNextInQueue() {
     for (var i = _playQueueIndex + 1; i < _playQueue.length; i++) {
       final next = _playQueue[i];
@@ -204,16 +246,94 @@ class MoodTubeState extends ChangeNotifier {
       _playQueueIndex = i;
       currentPlaying = next;
       notifyListeners();
-      unawaited(_recordPlay(next));
+      unawaited(_recordPlay(next, moodId: _currentMoodId));
       return next;
     }
     return null;
   }
 
+  /// Step backwards to the previous non-blacklisted track in the queue.
+  VideoItem? stepToPreviousInQueue() {
+    for (var i = _playQueueIndex - 1; i >= 0; i--) {
+      final prev = _playQueue[i];
+      if (_blacklistedVideoIds.contains(prev.videoId)) continue;
+      _playQueueIndex = i;
+      currentPlaying = prev;
+      notifyListeners();
+      unawaited(_recordPlay(prev, moodId: _currentMoodId));
+      return prev;
+    }
+    return null;
+  }
+
+  /// Jump directly to a track inside the current queue.
+  VideoItem? jumpToQueueIndex(int index) {
+    if (index < 0 || index >= _playQueue.length) return null;
+    final target = _playQueue[index];
+    if (_blacklistedVideoIds.contains(target.videoId)) return null;
+    _playQueueIndex = index;
+    currentPlaying = target;
+    notifyListeners();
+    unawaited(_recordPlay(target, moodId: _currentMoodId));
+    return target;
+  }
+
+  void setSleepTimer(Duration duration) {
+    _sleepTimer?.cancel();
+    if (duration <= Duration.zero) {
+      _sleepEndsAt = null;
+      notifyListeners();
+      return;
+    }
+    _sleepEndsAt = DateTime.now().add(duration);
+    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      final endsAt = _sleepEndsAt;
+      if (endsAt == null) {
+        _sleepTimer?.cancel();
+        _sleepTimer = null;
+        return;
+      }
+      if (!DateTime.now().isBefore(endsAt)) {
+        _sleepTimer?.cancel();
+        _sleepTimer = null;
+        _sleepEndsAt = null;
+        _sleepPauseToken += 1;
+      }
+      notifyListeners();
+    });
+    notifyListeners();
+  }
+
+  void cancelSleepTimer() {
+    if (_sleepTimer == null && _sleepEndsAt == null) return;
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    _sleepEndsAt = null;
+    notifyListeners();
+  }
+
   void clearCurrentPlaying() {
     currentPlaying = null;
     fullPlayerActive = false;
+    _currentMoodId = null;
+    _sleepTimer?.cancel();
+    _sleepTimer = null;
+    _sleepEndsAt = null;
     notifyListeners();
+  }
+
+  Future<void> clearPlayHistory() async {
+    if (_playHistory.isEmpty) return;
+    _playHistory.clear();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kPlayHistoryKey);
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _sleepTimer?.cancel();
+    super.dispose();
   }
 
   void requestMiniPlayerResume(VideoItem item) {
@@ -415,6 +535,13 @@ class MoodTubeState extends ChangeNotifier {
       await addRecentSearch(rawText.trim());
     }
     final useApi = await _allowApiCall();
+    var apiRolledBack = false;
+    Future<void> rollbackOnce() async {
+      if (!useApi || apiRolledBack) return;
+      apiRolledBack = true;
+      await rollbackApiCall();
+    }
+
     List<VideoItem> results = [];
     try {
       results = await searchService.searchText(
@@ -425,14 +552,13 @@ class MoodTubeState extends ChangeNotifier {
         includeSpotlight: shouldShowSpotlight,
         searchCount: searchCount,
         spotlightChannel: smartPinnedChannel,
+        onApiFailure: useApi ? rollbackOnce : null,
       );
       if (useApi && results.isEmpty) {
-        await rollbackApiCall();
+        await rollbackOnce();
       }
     } catch (_) {
-      if (useApi) {
-        await rollbackApiCall();
-      }
+      await rollbackOnce();
       rethrow;
     }
     final filtered = results
