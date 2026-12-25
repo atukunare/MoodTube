@@ -10,7 +10,8 @@ MoodTube 프로젝트의 최초 알파 빌드부터 구글 플레이스토어 �
 *   **죽은 영상 2건 및 옛 잔잔한 Scapetune 항목 전량 제거**: `oembed=403 / thumb=404` 상태가 된 예전 chill 스트림(`DMgcQptIbMc`, `lzJv5IFcj-I`)과 15개 잔잔한 무드에 남아 있던 옛 카페/로파이 Scapetune 항목을 전부 정리했습니다.
 *   **최신 펑크/하드코어/덥스텝 카탈로그 갱신**: 2026-12-15~25 업로드된 검증 완료 장시간 플레이리스트(`7eNgzT4o7qQ`, `oE_HYKjac-o`, `8ao9MeVJqNg`, `7k-mfsA_aYg`, `A9OD5UveNsc`, `afLxbqmHQGo`, `CaIf-ZFXKys`, `mL4Fh-iuZWU`)와 `41RxXpCO8UU`·`Ez4Vey0kKNE` 등으로 `_scapetuneSpotlights` 및 에너지 무드를 채웠습니다.
 *   **키워드·태그·홈 배너 정렬**: `rock_energy`·`workout_edm`에 펑크/하드코어/덥스텝(`ko`/`en`/`zh`) 검색 키워드와 태그 번역을 추가하고, 홈 하단 `_ScapetuneBanner`에 `Scapetune · Punk / Hardcore / Dubstep` 장르 표기 및 `rock_energy` 무드 기록을 연동했습니다.
-*   **검증**: `flutter analyze` **0 issues**, `flutter test` **23/23 통과**, `./tools/check_catalog.sh` **전체 46개 영상 ID 정상(oEmbed 200 + 썸네일 200)**. (로컬 코드·문서 반영 완료, Play 배포 전)
+*   **검증**: `flutter analyze` **0 issues**, `flutter test` **23/23 통과**, `./tools/check_catalog.sh` **전체 46개 영상 ID 정상(oEmbed 200 + 썸네일 200)**.
+*   **릴리즈 산출물 & Play 상태**: `dist/MoodTube-v0.3.9+11-release.apk`(58.3MB), `dist/MoodTube-v0.3.9+11-release.aab`(59.3MB) 빌드 완료. 2026-12-25 Play Console 프로덕션 트랙에 `11 (0.3.9)` 전체 출시 및 en-US/ko-KR/zh-CN 출시 노트 검토 제출 완료(차단 오류 0건, 기존 `0.3.8+10` 게시 중).
 
 ---
 

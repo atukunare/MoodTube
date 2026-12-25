@@ -1,10 +1,10 @@
-# Google Play listing copy (2026-12-15)
+# Google Play listing copy (2026-12-25)
 
 Package: `com.moodtube.app`
 Default language: English. Also fill Korean and Chinese (Simplified).
 Do not use emoji, ALL CAPS, "best"/"#1"/"free", or download CTAs in title or short description.
 
-**Status:** uploaded and submitted for review 2026-12-15. Production **0.3.8+10** (`dist/MoodTube-v0.3.8+10-release.aab`, versionCode 10, 59.2MB) with en-US/ko-KR/zh-CN release notes is in review (submitted alongside pending seller status declaration). Listing copy unchanged since 0.3.7 (published 2026-08-28).
+**Status:** uploaded and submitted for review 2026-12-25. Production **0.3.9+11** (`dist/MoodTube-v0.3.9+11-release.aab`, versionCode 11, 59.3MB) with en-US/ko-KR/zh-CN release notes is in review (previous live: 0.3.8+10). Listing copy unchanged since 0.3.7.
 
 ---
 
@@ -74,31 +74,31 @@ Privacy policy: https://legitstudio.cc/moodtube/privacy
 隐私政策：https://legitstudio.cc/moodtube/privacy
 ```
 
-## Release notes / What's new (this version 0.3.8+10)
+## Release notes / What's new (this version 0.3.9+11)
 
 ### en-US
 
 ```
-Added a sleep timer (15-90 min with gentle fade-out), previous/next queue controls with Up Next list, playlist sharing, and play history reset. Fixed player overlay repetition, Chinese search matching, and refreshed energy mood playlists.
+Aligned Scapetune channel picks with Punk, Hardcore, and Dubstep for high-energy moods, removed unavailable older chill streams from calm moods, and refreshed the curated playlist catalog.
 ```
 
 ### ko-KR
 
 ```
-슬립 타이머(15~90분, 종료 전 페이드아웃), 플레이어 이전/다음 곡 스킵과 다음 재생 목록, 플레이리스트 공유, 재생 기록 초기화를 추가했습니다. 오버레이 반복 표시와 중국어 검색 매칭 버그를 고치고 카탈로그를 새로 채웠습니다.
+Scapetune 추천을 펑크·하드코어·덥스텝 중심의 에너지 무드 전용으로 정비하고, 재생 불가한 기존 영상을 제거해 잔잔한 무드 추천 정확도와 카탈로그 안정성을 높였습니다.
 ```
 
 ### zh-CN
 
 ```
-新增定时关闭（15-90分钟渐弱暂停）、播放器上下曲切换与接下来播放列表、歌单分享及清除播放记录。修复了悬浮层重复弹出与中文搜索匹配问题，并更新了能量心情歌单。
+将 Scapetune 频道推荐调整为高能量心情专属的朋克、硬核与回响贝斯歌单，移除已失效的旧视频，提升了舒缓心情推荐准确度与歌单稳定性。
 ```
 
 ## Play Console upload notes
 
-- AAB: `dist/MoodTube-v0.3.8+10-release.aab`
-- APK: `dist/MoodTube-v0.3.8+10-release.apk`
-- Track: Production (same as v0.3.7). Do not create a new app.
-- Paste release notes on the 0.3.8+10 production release (en-US, ko-KR, zh-CN).
+- AAB: `dist/MoodTube-v0.3.9+11-release.aab`
+- APK: `dist/MoodTube-v0.3.9+11-release.apk`
+- Track: Production (same as v0.3.8). Do not create a new app.
+- Paste release notes on the 0.3.9+11 production release (en-US, ko-KR, zh-CN).
 - Do not change screenshots, feature graphic, or Data safety in this pass unless the console blocks the release.
 - After upload, submit for review if the console offers it. Do not publish to a new country. Do not change the package name.
