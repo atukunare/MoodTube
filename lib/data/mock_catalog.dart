@@ -6,7 +6,24 @@ import 'package:moodtube/services/search_service.dart';
 
 // 카탈로그의 모든 videoId는 실존 영상이어야 한다(죽은 ID는 회색 썸네일과
 // 재생 오류를 만든다). 전체 검증: tools/check_catalog.sh (oEmbed 200 + 썸네일).
-// 마지막 전수 검증: 2026-12-15. Scapetune 최신화 및 에너지 무드 장시간 플리 보강.
+// 마지막 전수 검증: 2026-12-25. Scapetune 펑크/하드코어/덥스텝 전용 리브랜딩 반영.
+
+/// Scapetune (@my_scapetune) is a dedicated Punk / Hardcore / Dubstep channel.
+/// Surface Scapetune spotlights only on high-energy moods so calm moods
+/// (sleep, cafe, rainy night, meditation, classical) stay genre-coherent.
+const scapetuneEligibleMoodIds = <String>{
+  'rock_energy',
+  'workout_edm',
+  'party_dance',
+  'drive',
+  'gaming_focus',
+  'mood_energetic',
+  'mood_exciting',
+};
+
+bool isScapetuneMood(MoodPreset mood) =>
+    scapetuneEligibleMoodIds.contains(mood.id);
+
 final mockCatalog = <String, List<VideoItem>>{
   'study_work': [
     mockVideo('TURbeWK2wwg', '4 A.M Study Session [lofi hip hop]', 'Lofi Girl',
@@ -27,14 +44,6 @@ final mockCatalog = <String, List<VideoItem>>{
         ['클래식', '공부', '집중']),
     mockVideo('Rb0UmrCXxVA', 'The Best of Mozart', 'HALIDONMUSIC', 7200,
         21000000, '3년 전', ['클래식', '집중', '코딩']),
-    mockVideo(
-        'oucITib5F6A',
-        'Soft Café Background Music for Work & Study | scapetune',
-        'Scapetune',
-        7200,
-        132000,
-        '최근',
-        ['Scapetune', '카페', '집중', '공부']),
   ],
   'cafe_jazz': [
     mockVideo(
@@ -57,14 +66,6 @@ final mockCatalog = <String, List<VideoItem>>{
         8200000,
         '최근',
         ['카페', '재즈', '보사노바']),
-    mockVideo(
-        'oucITib5F6A',
-        'Soft Café Background Music for Work & Study | scapetune',
-        'Scapetune',
-        7200,
-        132000,
-        '최근',
-        ['Scapetune', '카페', '재즈', '집중']),
   ],
   'rainy_night': [
     mockVideo(
@@ -91,8 +92,6 @@ final mockCatalog = <String, List<VideoItem>>{
         15000000,
         '2년 전',
         ['비', '자연', '수면']),
-    mockVideo('0Y4n_mIxE5E', 'A Quiet Café Playlist for Rainy Days | scapetune',
-        'Scapetune', 5400, 96000, '최근', ['Scapetune', '비', '카페', '밤']),
   ],
   'workout_edm': [
     mockVideo(
@@ -120,15 +119,31 @@ final mockCatalog = <String, List<VideoItem>>{
         3600,
         112000,
         '최근',
-        ['Scapetune', '운동', 'EDM', '파티']),
+        ['Scapetune', '운동', '덥스텝', 'EDM']),
     mockVideo(
-        'jJIwFAoX0m4',
-        'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
+        '7eNgzT4o7qQ',
+        'PUNK GOES CLUB Vol. 3 | Street Punk, Oi! & Hardcore • feat. Dead End Union',
+        'Scapetune',
+        3600,
+        45000,
+        '최근',
+        ['Scapetune', '운동', '펑크', '하드코어']),
+    mockVideo(
+        'oE_HYKjac-o',
+        'PUNK RADIO LIVE | Street Punk, Oi! & Hardcore After Dark • 5 Albums',
+        'Scapetune',
+        14400,
+        62000,
+        '최근',
+        ['Scapetune', '운동', '펑크', '에너지']),
+    mockVideo(
+        'kLtjge1aNiY',
+        'ALL NIGHT PUNK RADIO | Vol. 01 + 02 | 6 Hour Live',
         'Scapetune',
         21600,
-        95000,
+        82000,
         '최근',
-        ['Scapetune', '운동', '에너지', '록']),
+        ['Scapetune', '운동', '펑크', '록']),
   ],
   'drive': [
     mockVideo(
@@ -154,13 +169,29 @@ final mockCatalog = <String, List<VideoItem>>{
         '최근',
         ['드라이브', '게임', '앰비언트']),
     mockVideo(
-        'BIQ20PFQdPY',
-        'THE WORLD IS ONE STADIUM | Global Football Anthems 2026',
+        '41RxXpCO8UU',
+        'SYSTEM OVERRIDE Vol.01 | Dark Drum & Bass / Dubstep',
         'Scapetune',
-        2700,
-        145000,
+        3600,
+        112000,
         '최근',
-        ['Scapetune', '드라이브', '파티', '신나는']),
+        ['Scapetune', '드라이브', '덥스텝', '에너지']),
+    mockVideo(
+        '8ao9MeVJqNg',
+        'PUNK RADIO LIVE | 5 Albums • 4 Hours of Street Punk, Oi! & Hardcore',
+        'Scapetune',
+        14400,
+        58000,
+        '최근',
+        ['Scapetune', '드라이브', '펑크', '하드코어']),
+    mockVideo(
+        'A9OD5UveNsc',
+        'ALL NIGHT PUNK RADIO | 5 Albums | 4 Hour Live',
+        'Scapetune',
+        14400,
+        54000,
+        '최근',
+        ['Scapetune', '드라이브', '펑크', '록']),
   ],
   'sleep_piano': [
     mockVideo(
@@ -187,8 +218,6 @@ final mockCatalog = <String, List<VideoItem>>{
         'Lofi Girl', 10800, 1850000, '최근', ['피아노', '수면']),
     mockVideo('rUxyKA_-grg', 'lofi hip hop radio - beats to sleep/chill to',
         'Lofi Girl', 28800, 85000000, '최근', ['수면', '로파이', '밤']),
-    mockVideo('lzJv5IFcj-I', 'scapetune radio chill music stream | lo-fi',
-        'Scapetune', 14400, 64000, '최근', ['Scapetune', '수면', '로파이', '밤']),
   ],
   'morning': [
     mockVideo('lFcSrYw-ARY', 'morning acoustic playlist - fresh start music',
@@ -205,8 +234,6 @@ final mockCatalog = <String, List<VideoItem>>{
         'The Guild of Ambience', 10800, 6500000, '2년 전', ['아침', '자연', '새소리']),
     mockVideo('5yx6BWlEVcY', 'Chillhop Radio - jazzy & lofi hip hop beats',
         'Chillhop Music', 14400, 5400000, '최근', ['아침', '로파이', '상쾌한']),
-    mockVideo('MhsT1sf4Kak', 'POV: You Found a Quiet Cafe Playlist | scapetune',
-        'Scapetune', 3600, 78000, '최근', ['Scapetune', '아침', '카페', '산뜻한']),
   ],
   'late_night': [
     mockVideo('5qap5aO4i9A', 'late night lofi playlist - chill night music',
@@ -217,14 +244,6 @@ final mockCatalog = <String, List<VideoItem>>{
         'Dim Light', 5400, 800000, '6개월 전', ['조용한']),
     mockVideo('rUxyKA_-grg', 'lofi hip hop radio - beats to sleep/chill to',
         'Lofi Girl', 28800, 85000000, '최근', ['수면', '로파이', '밤']),
-    mockVideo(
-        'DMgcQptIbMc',
-        'scapetune radio chill music stream | lo-fi, city pop',
-        'Scapetune',
-        14400,
-        184000,
-        '최근',
-        ['Scapetune', '밤', '로파이', '감성']),
   ],
   'chill_lofi': [
     mockVideo('TURbeWK2wwg', '4 A.M Study Session [lofi hip hop]', 'Lofi Girl',
@@ -245,8 +264,6 @@ final mockCatalog = <String, List<VideoItem>>{
         'Lofi Girl', 28800, 85000000, '최근', ['수면', '로파이', '밤']),
     mockVideo('5yx6BWlEVcY', 'Chillhop Radio - jazzy & lofi hip hop beats',
         'Chillhop Music', 14400, 5400000, '최근', ['로파이', '칠', '재즈']),
-    mockVideo('lzJv5IFcj-I', 'scapetune radio chill music stream | lo-fi',
-        'Scapetune', 14400, 64000, '최근', ['Scapetune', '로파이', '칠', '밤']),
   ],
   'classical_focus': [
     mockVideo(
@@ -285,14 +302,6 @@ final mockCatalog = <String, List<VideoItem>>{
         ['클래식', '공부', '집중']),
     mockVideo('Rb0UmrCXxVA', 'The Best of Mozart', 'HALIDONMUSIC', 7200,
         21000000, '3년 전', ['클래식', '집중', '코딩']),
-    mockVideo(
-        'oucITib5F6A',
-        'Soft Cafe Background Music for Work & Study | scapetune',
-        'Scapetune',
-        7200,
-        132000,
-        '최근',
-        ['Scapetune', '카페', '집중', '클래식']),
   ],
   'kpop_pop': [
     mockVideo(
@@ -303,14 +312,6 @@ final mockCatalog = <String, List<VideoItem>>{
         6100000,
         '최근',
         ['팝', '신나는']),
-    mockVideo(
-        'OzKUedjdHiM',
-        'scapetune radio chill music stream | lo-fi, city pop, soft pop playlist',
-        'Scapetune',
-        14400,
-        140000,
-        '최근',
-        ['Scapetune', '팝', '로파이']),
     mockVideo('lFcSrYw-ARY', 'soft pop morning playlist', 'Morning Table', 5400,
         1250000, '1년 전', ['팝']),
     mockVideo(
@@ -321,24 +322,34 @@ final mockCatalog = <String, List<VideoItem>>{
         8900000,
         '최근',
         ['팝', '신나는']),
-    mockVideo(
-        'BIQ20PFQdPY',
-        'THE WORLD IS ONE STADIUM | Global Football Anthems 2026',
-        'Scapetune',
-        2700,
-        145000,
-        '최근',
-        ['Scapetune', '파티', '신나는', '팝']),
+    mockVideo('5yx6BWlEVcY', 'Chillhop Radio - jazzy & lofi hip hop beats',
+        'Chillhop Music', 14400, 5400000, '최근', ['팝', '로파이']),
   ],
   'rock_energy': [
     mockVideo(
-        'jJIwFAoX0m4',
-        'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
+        '7eNgzT4o7qQ',
+        'PUNK GOES CLUB Vol. 3 | Street Punk, Oi! & Hardcore • feat. Dead End Union',
         'Scapetune',
-        21600,
-        95000,
+        3600,
+        45000,
         '최근',
-        ['Scapetune', '록', '에너지', '운동']),
+        ['Scapetune', '펑크', '하드코어', '록']),
+    mockVideo(
+        'oE_HYKjac-o',
+        'PUNK RADIO LIVE | Street Punk, Oi! & Hardcore After Dark • 5 Albums',
+        'Scapetune',
+        14400,
+        62000,
+        '최근',
+        ['Scapetune', '펑크', '하드코어', '에너지']),
+    mockVideo(
+        '8ao9MeVJqNg',
+        'PUNK RADIO LIVE | 5 Albums • 4 Hours of Street Punk, Oi! & Hardcore',
+        'Scapetune',
+        14400,
+        58000,
+        '최근',
+        ['Scapetune', '펑크', '하드코어', '록']),
     mockVideo(
         'Ez4Vey0kKNE',
         'STREET STATIC | LAST EXIT BASEMENT Vol. 02 | Street Punk, Ska & Hardcore',
@@ -346,17 +357,27 @@ final mockCatalog = <String, List<VideoItem>>{
         5400,
         68000,
         '최근',
-        ['Scapetune', '록', '에너지']),
+        ['Scapetune', '펑크', '하드코어', '록']),
     mockVideo(
-        'kLtjge1aNiY',
-        'ALL NIGHT PUNK RADIO | Vol. 01 + 02 | 6 Hour Live',
+        'jJIwFAoX0m4',
+        'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
         'Scapetune',
         21600,
-        82000,
+        95000,
         '최근',
-        ['Scapetune', '록', '에너지', '운동']),
+        ['Scapetune', '펑크', '록', '에너지']),
     mockVideo('4xDzrJKXOOY', 'synthwave radio - beats to chill/game to',
         'Lofi Girl', 28800, 85000000, '최근', ['에너지', '록']),
+    mockVideo('MV_3Dpw-BRY', 'synthwave road trip mix 2 hours', 'Night Highway',
+        7200, 3500000, '2년 전', ['록', '에너지']),
+    mockVideo(
+        '36YnV9STBqc',
+        'The Good Life Radio - 24/7 Relax House, Chillout & Happy Music',
+        'The Good Life Radio',
+        14400,
+        6100000,
+        '최근',
+        ['에너지', '운동']),
     mockVideo(
         '41RxXpCO8UU',
         'SYSTEM OVERRIDE Vol.01 | Dark Drum & Bass / Dubstep',
@@ -364,7 +385,7 @@ final mockCatalog = <String, List<VideoItem>>{
         3600,
         112000,
         '최근',
-        ['Scapetune', '운동', '록', '에너지']),
+        ['Scapetune', '덥스텝', '운동', '에너지']),
   ],
   'meditation_ambient': [
     mockVideo('bP9gMpl1gyQ', 'ambient meditation music mix for deep rest',
@@ -383,8 +404,6 @@ final mockCatalog = <String, List<VideoItem>>{
         ['비', '자연', '수면']),
     mockVideo('xNN7iTA57jM', 'Forest Sounds - Woodland Ambience & Bird Song',
         'The Guild of Ambience', 10800, 6500000, '2년 전', ['자연', '새소리', '휴식']),
-    mockVideo('lzJv5IFcj-I', 'scapetune radio chill music stream | lo-fi',
-        'Scapetune', 14400, 64000, '최근', ['Scapetune', '명상', '로파이', '휴식']),
   ],
   'gaming_focus': [
     mockVideo(
@@ -408,13 +427,29 @@ final mockCatalog = <String, List<VideoItem>>{
         '최근',
         ['게임', '앰비언트', '우주']),
     mockVideo(
-        'DMgcQptIbMc',
-        'scapetune radio chill music stream | lo-fi, city pop',
+        '41RxXpCO8UU',
+        'SYSTEM OVERRIDE Vol.01 | Dark Drum & Bass / Dubstep',
         'Scapetune',
-        14400,
-        184000,
+        3600,
+        112000,
         '최근',
-        ['Scapetune', '게임', '집중', '로파이']),
+        ['Scapetune', '게임', '덥스텝', '에너지']),
+    mockVideo(
+        '7k-mfsA_aYg',
+        'ALL NIGHT PUNK RADIO LIVE | 5 Albums • 4.5 Hours of Old School Punk & Hardcore',
+        'Scapetune',
+        16200,
+        74000,
+        '최근',
+        ['Scapetune', '게임', '펑크', '하드코어']),
+    mockVideo(
+        'afLxbqmHQGo',
+        'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
+        'Scapetune',
+        21600,
+        61000,
+        '최근',
+        ['Scapetune', '게임', '펑크', '에너지']),
   ],
   'cooking_bossa': [
     mockVideo('HMnrl0tmd3k', 'bossa nova cooking playlist for brunch',
@@ -431,8 +466,6 @@ final mockCatalog = <String, List<VideoItem>>{
         8200000,
         '최근',
         ['카페', '재즈', '요리']),
-    mockVideo('MhsT1sf4Kak', 'POV: You Found a Quiet Cafe Playlist | scapetune',
-        'Scapetune', 3600, 78000, '최근', ['Scapetune', '카페', '요리', '보사노바']),
   ],
   'sad_ballad': [
     mockVideo('DWcJFNfaw9c', 'sad ballad playlist for late night',
@@ -441,8 +474,8 @@ final mockCatalog = <String, List<VideoItem>>{
         800000, '6개월 전', ['감성']),
     mockVideo('UfcAVejslrU', 'calm piano heartbreak playlist 2 hours',
         'Soft Piano Room', 7200, 710000, '2년 전', ['피아노']),
-    mockVideo('lzJv5IFcj-I', 'scapetune radio chill music stream | lo-fi',
-        'Scapetune', 14400, 64000, '최근', ['Scapetune', '슬픈', '로파이', '감성']),
+    mockVideo('4oStw0r33so', 'peaceful piano radio - music to focus/study to',
+        'Lofi Girl', 10800, 1850000, '최근', ['피아노', '감성']),
   ],
   'nature_sound': [
     mockVideo('DSGyEsJ17cI', 'forest rain sounds playlist for sleep',
@@ -469,8 +502,6 @@ final mockCatalog = <String, List<VideoItem>>{
         ['비', '자연', '수면']),
     mockVideo('xNN7iTA57jM', 'Forest Sounds - Woodland Ambience & Bird Song',
         'The Guild of Ambience', 10800, 6500000, '2년 전', ['자연', '새소리', '휴식']),
-    mockVideo('0Y4n_mIxE5E', 'A Quiet Cafe Playlist for Rainy Days | scapetune',
-        'Scapetune', 5400, 96000, '최근', ['Scapetune', '자연', '비', '휴식']),
   ],
   'party_dance': [
     mockVideo(
@@ -496,15 +527,31 @@ final mockCatalog = <String, List<VideoItem>>{
         3600,
         112000,
         '최근',
-        ['Scapetune', '파티', '댄스', 'EDM']),
+        ['Scapetune', '파티', '덥스텝', 'EDM']),
     mockVideo(
-        'BIQ20PFQdPY',
-        'THE WORLD IS ONE STADIUM | Global Football Anthems 2026',
+        '7eNgzT4o7qQ',
+        'PUNK GOES CLUB Vol. 3 | Street Punk, Oi! & Hardcore • feat. Dead End Union',
         'Scapetune',
-        2700,
-        145000,
+        3600,
+        45000,
         '최근',
-        ['Scapetune', '파티', '댄스', '신나는']),
+        ['Scapetune', '파티', '펑크', '하드코어']),
+    mockVideo(
+        'CaIf-ZFXKys',
+        'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
+        'Scapetune',
+        21600,
+        59000,
+        '최근',
+        ['Scapetune', '파티', '펑크', '에너지']),
+    mockVideo(
+        'mL4Fh-iuZWU',
+        'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
+        'Scapetune',
+        21600,
+        64000,
+        '최근',
+        ['Scapetune', '파티', '펑크', '하드코어']),
   ],
   'acoustic_folk': [
     mockVideo('lFcSrYw-ARY', 'cozy acoustic folk playlist', 'Morning Table',
@@ -513,8 +560,6 @@ final mockCatalog = <String, List<VideoItem>>{
         'Lofi Girl', 10800, 1850000, '최근', ['피아노', '잔잔한']),
     mockVideo('lE6RYpe9IT0', 'Relaxing Music with Nature Sounds - Waterfall HD',
         '321 Relaxing', 3600, 450000, '8개월 전', ['자연', '어쿠스틱']),
-    mockVideo('MhsT1sf4Kak', 'POV: You Found a Quiet Cafe Playlist | scapetune',
-        'Scapetune', 3600, 78000, '최근', ['Scapetune', '어쿠스틱', '카페', '잔잔한']),
   ],
   'film_score': [
     mockVideo('MV_3Dpw-BRY', 'cinematic soundtrack playlist 2 hours',
@@ -524,13 +569,13 @@ final mockCatalog = <String, List<VideoItem>>{
     mockVideo('S_MOd40zlYU', 'dark ambient radio - music to escape/dream to',
         'Lofi Girl', 7200, 2400000, '최근', ['사운드트랙', '몰입', '밤']),
     mockVideo(
-        'DMgcQptIbMc',
-        'scapetune radio chill music stream | lo-fi, city pop',
-        'Scapetune',
+        'tNkZsRW7h2c',
+        'Space Ambient Music LIVE 24/7 - Relaxing Background Music',
+        'Relaxation Ambient Music',
         14400,
-        184000,
+        4200000,
         '최근',
-        ['Scapetune', '영화', 'OST', '몰입']),
+        ['영화', 'OST', '앰비언트']),
   ],
 };
 
@@ -561,7 +606,11 @@ List<VideoItem> buildSmartRecommendations(
       .toList()
     ..sort((a, b) => b.viewCount.compareTo(a.viewCount));
 
-  // Always feature one Scapetune pick alongside the top view picks.
+  // Surface one Scapetune (Punk/Hardcore/Dubstep) pick only when the matched
+  // mood is high-energy; calm moods stay strictly genre-coherent.
+  if (!isScapetuneMood(fallbackMood)) {
+    return topByViews.take(3).toList(growable: false);
+  }
   final result = topByViews.take(2).toList();
   final spotlight = unique.values.cast<VideoItem?>().firstWhere(
             (item) =>
@@ -634,55 +683,41 @@ List<VideoItem> scapetuneSpotlightQueue(
       .toList(growable: false);
 }
 
-// Real videos from the @my_scapetune channel (channel id UCCZge1CJ4Z-gcfEVRIAihzA),
-// refreshed 2026-12-15 with tools/fetch_scapetune.sh.
+// Real Punk / Hardcore / Dubstep videos from @my_scapetune
+// (channel id UCCZge1CJ4Z-gcfEVRIAihzA), refreshed 2026-12-25.
 final _scapetuneSpotlights = [
   mockVideo(
-      'OzKUedjdHiM',
-      'scapetune radio ☁️ chill music stream | lo-fi, city pop, soft pop playlist',
+      '7eNgzT4o7qQ',
+      'PUNK GOES CLUB Vol. 3 | Street Punk, Oi! & Hardcore • feat. Dead End Union',
+      'Scapetune',
+      3600,
+      45000,
+      '최근',
+      ['Scapetune', '펑크', '하드코어', '록']),
+  mockVideo(
+      'oE_HYKjac-o',
+      'PUNK RADIO LIVE | Street Punk, Oi! & Hardcore After Dark • 5 Albums',
       'Scapetune',
       14400,
-      140000,
+      62000,
       '최근',
-      ['Scapetune', '로파이', '팝']),
+      ['Scapetune', '펑크', '하드코어', '에너지']),
   mockVideo(
-      'jJIwFAoX0m4',
-      'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
-      'Scapetune',
-      21600,
-      95000,
-      '최근',
-      ['Scapetune', '록', '운동']),
-  mockVideo(
-      'Ez4Vey0kKNE',
-      'STREET STATIC | LAST EXIT BASEMENT Vol. 02 | Street Punk, Ska & Hardcore',
-      'Scapetune',
-      5400,
-      68000,
-      '최근',
-      ['Scapetune', '록', '에너지']),
-  mockVideo(
-      'DMgcQptIbMc',
-      'scapetune radio ☁️ chill music stream | lo-fi, city pop',
+      '8ao9MeVJqNg',
+      'PUNK RADIO LIVE | 5 Albums • 4 Hours of Street Punk, Oi! & Hardcore',
       'Scapetune',
       14400,
-      184000,
+      58000,
       '최근',
-      ['Scapetune', '집중', '로파이']),
+      ['Scapetune', '펑크', '하드코어', '록']),
   mockVideo(
-      'oucITib5F6A',
-      'Soft Café Background Music for Work & Study | scapetune',
+      '7k-mfsA_aYg',
+      'ALL NIGHT PUNK RADIO LIVE | 5 Albums • 4.5 Hours of Old School Punk & Hardcore',
       'Scapetune',
-      7200,
-      132000,
+      16200,
+      74000,
       '최근',
-      ['Scapetune', '카페', '집중']),
-  mockVideo('0Y4n_mIxE5E', 'A Quiet Café Playlist for Rainy Days | scapetune',
-      'Scapetune', 5400, 96000, '최근', ['Scapetune', '카페', '비']),
-  mockVideo('MhsT1sf4Kak', 'POV: You Found a Quiet Café Playlist ☕ | scapetune',
-      'Scapetune', 3600, 78000, '최근', ['Scapetune', '카페']),
-  mockVideo('lzJv5IFcj-I', 'scapetune radio ☁️ chill music stream | lo-fi',
-      'Scapetune', 14400, 64000, '최근', ['Scapetune', '로파이', '밤']),
+      ['Scapetune', '펑크', '하드코어', '에너지']),
   mockVideo(
       '41RxXpCO8UU',
       'SYSTEM OVERRIDE Vol.01 | Dark Drum & Bass / Dubstep',
@@ -690,15 +725,31 @@ final _scapetuneSpotlights = [
       3600,
       112000,
       '최근',
-      ['Scapetune', '운동']),
+      ['Scapetune', '덥스텝', '운동', 'EDM']),
   mockVideo(
-      'BIQ20PFQdPY',
-      'THE WORLD IS ONE STADIUM ⚽ Global Football Anthems 2026',
+      'Ez4Vey0kKNE',
+      'STREET STATIC | LAST EXIT BASEMENT Vol. 02 | Street Punk, Ska & Hardcore',
       'Scapetune',
-      2700,
-      145000,
+      5400,
+      68000,
       '최근',
-      ['Scapetune', '파티']),
+      ['Scapetune', '펑크', '하드코어', '록']),
+  mockVideo(
+      'jJIwFAoX0m4',
+      'ALL NIGHT PUNK RADIO | 5 Albums | 6 Hour Live',
+      'Scapetune',
+      21600,
+      95000,
+      '최근',
+      ['Scapetune', '펑크', '록', '운동']),
+  mockVideo(
+      'kLtjge1aNiY',
+      'ALL NIGHT PUNK RADIO | Vol. 01 + 02 | 6 Hour Live',
+      'Scapetune',
+      21600,
+      82000,
+      '최근',
+      ['Scapetune', '펑크', '록', '에너지']),
 ];
 
 VideoItem mockVideo(

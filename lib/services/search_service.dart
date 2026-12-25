@@ -80,7 +80,7 @@ class YouTubeSearchService {
             spotlightChannel: spotlightChannel,
           );
         }
-        if (includeSpotlight) {
+        if (includeSpotlight && isScapetuneMood(mood)) {
           // Use the offline Scapetune catalog for the spotlight slot so each
           // Explore search spends only one search.list unit (not two +
           // channels.list). Keeps the shared YouTube quota under control.
@@ -144,7 +144,7 @@ class YouTubeSearchService {
     }).toList()
       ..sort((a, b) => b.score.compareTo(a.score));
 
-    if (includeSpotlight) {
+    if (includeSpotlight && isScapetuneMood(matchedMood)) {
       final spotlight = spotlightVideoForQuery(query, matchedMood,
           spotlightChannel: spotlightChannel);
       scored.insert(min(searchCount % 3, scored.length), spotlight);

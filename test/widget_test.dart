@@ -14,6 +14,10 @@ import 'package:moodtube/state/mood_tube_state.dart';
 import 'package:moodtube/widgets/mood_dial.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('MoodTube home renders mood cards', (WidgetTester tester) async {
     await tester.pumpWidget(
       ChangeNotifierProvider(
@@ -59,16 +63,25 @@ void main() {
   });
 
   test(
-      'smart recommendations include Scapetune after search in a variable slot',
+      'smart recommendations include Scapetune for energy moods and skip it for calm moods',
       () {
-    final candidates =
+    final energyCandidates =
+        YouTubeSearchService().offlineResultsForQuery('punk hardcore rock');
+    final energyResults = buildSmartRecommendations(energyCandidates,
+        lastSearchText: 'punk hardcore rock', searchCount: 1);
+
+    expect(energyResults, hasLength(3));
+    expect(energyResults.where((item) => item.channelTitle == 'Scapetune'),
+        hasLength(1));
+
+    final calmCandidates =
         YouTubeSearchService().offlineResultsForQuery('rainy night jazz');
-    final results = buildSmartRecommendations(candidates,
+    final calmResults = buildSmartRecommendations(calmCandidates,
         lastSearchText: 'rainy night jazz', searchCount: 1);
 
-    expect(results, hasLength(3));
-    expect(results.where((item) => item.channelTitle == 'Scapetune'),
-        hasLength(1));
+    expect(calmResults, hasLength(3));
+    expect(calmResults.where((item) => item.channelTitle == 'Scapetune'),
+        isEmpty);
   });
 
   test(
@@ -262,9 +275,9 @@ void main() {
 
   test('scapetune spotlight queue skips blacklisted ids', () {
     final queue =
-        scapetuneSpotlightQueue(isBlacklisted: (id) => id == 'DMgcQptIbMc');
+        scapetuneSpotlightQueue(isBlacklisted: (id) => id == '7eNgzT4o7qQ');
     expect(queue, isNotEmpty);
-    expect(queue.any((v) => v.videoId == 'DMgcQptIbMc'), isFalse);
+    expect(queue.any((v) => v.videoId == '7eNgzT4o7qQ'), isFalse);
   });
 
   testWidgets('compact video row keeps thumbnail fallback inside mobile layout',
@@ -398,6 +411,14 @@ void main() {
     expect(matchMood('编程专注音乐').id, 'study_work');
     expect(matchMood('运动时的 EDM').id, 'workout_edm');
     expect(matchMood('助眠钢琴').id, 'sleep_piano');
+    expect(matchMood('朋克硬核').id, 'rock_energy');
+  });
+
+  test('punk, hardcore, and dubstep queries match energy moods', () {
+    expect(matchMood('street punk hardcore').id, 'rock_energy');
+    expect(matchMood('펑크 하드코어').id, 'rock_energy');
+    expect(matchMood('dark dubstep workout').id, 'workout_edm');
+    expect(matchMood('덥스텝 운동').id, 'workout_edm');
   });
 
   test('queue supports previous, next, jump, and preserves moodId', () async {

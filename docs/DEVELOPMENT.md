@@ -62,8 +62,8 @@ Scope: search and edit within this project folder unless an external path is exp
 
 - API 모드: YouTube Data API + 긴 플레이리스트 의도. 실패/빈 결과 시 일일 쿼터 롤백 후 `mockCatalog` 폴백.
 - 검색 매칭: 영어·한국어·중국어(간체) 키워드 및 CJK 토큰 지원.
-- 스마트 픽: 조회수 높은 긴 플레이리스트 우선 + Scapetune 스포트라이트 1개.
-- Scapetune: `https://www.youtube.com/@my_scapetune`
+- 스마트 픽: 조회수 높은 긴 플레이리스트 우선 + 에너지 무드(`rock_energy`, `workout_edm`, `party_dance`, `drive`, `gaming_focus`, `mood_energetic`, `mood_exciting`)에만 Scapetune(Punk/Hardcore/Dubstep) 스포트라이트 1개 혼합. 잔잔한 무드에는 삽입하지 않음.
+- Scapetune: `https://www.youtube.com/@my_scapetune` (펑크/하드코어/덥스텝 전용 채널)
 - 일일 API 상한: `kDailyApiSearchLimit` = 12 (기기당). Explore 검색은 **검색 1회**만 API를 쓰고 스포트라이트는 오프라인 카탈로그를 사용합니다.
 - 재생 오류 시: 큐가 있으면 블랙리스트 후 다음 트랙 자동 스킵(홈/탐색/보관함/Scapetune 배너). 다음 곡이 없으면 `clearCurrentPlaying()`으로 미니플레이어를 정리합니다.
 

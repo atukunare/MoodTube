@@ -4,6 +4,16 @@ MoodTube 프로젝트의 최초 알파 빌드부터 구글 플레이스토어 �
 
 ---
 
+## [0.3.9+11] - 2026-12-25 (Scapetune 펑크/하드코어/덥스텝 전용 채널 리브랜딩 반영)
+### 변경 사항
+*   **Scapetune 스포트라이트 에너지 무드 전용화**: `@my_scapetune` 채널의 펑크/하드코어/덥스텝 전환에 맞춰 `scapetuneEligibleMoodIds`(`rock_energy`, `workout_edm`, `party_dance`, `drive`, `gaming_focus`, `mood_energetic`, `mood_exciting`)에만 스포트라이트를 노출하도록 제한했습니다. 수면·카페·비 오는 밤·명상·클래식 등 잔잔한 무드에서는 더 이상 Scapetune이 강제 삽입되지 않습니다.
+*   **죽은 영상 2건 및 옛 잔잔한 Scapetune 항목 전량 제거**: `oembed=403 / thumb=404` 상태가 된 예전 chill 스트림(`DMgcQptIbMc`, `lzJv5IFcj-I`)과 15개 잔잔한 무드에 남아 있던 옛 카페/로파이 Scapetune 항목을 전부 정리했습니다.
+*   **최신 펑크/하드코어/덥스텝 카탈로그 갱신**: 2026-12-15~25 업로드된 검증 완료 장시간 플레이리스트(`7eNgzT4o7qQ`, `oE_HYKjac-o`, `8ao9MeVJqNg`, `7k-mfsA_aYg`, `A9OD5UveNsc`, `afLxbqmHQGo`, `CaIf-ZFXKys`, `mL4Fh-iuZWU`)와 `41RxXpCO8UU`·`Ez4Vey0kKNE` 등으로 `_scapetuneSpotlights` 및 에너지 무드를 채웠습니다.
+*   **키워드·태그·홈 배너 정렬**: `rock_energy`·`workout_edm`에 펑크/하드코어/덥스텝(`ko`/`en`/`zh`) 검색 키워드와 태그 번역을 추가하고, 홈 하단 `_ScapetuneBanner`에 `Scapetune · Punk / Hardcore / Dubstep` 장르 표기 및 `rock_energy` 무드 기록을 연동했습니다.
+*   **검증**: `flutter analyze` **0 issues**, `flutter test` **23/23 통과**, `./tools/check_catalog.sh` **전체 46개 영상 ID 정상(oEmbed 200 + 썸네일 200)**. (로컬 코드·문서 반영 완료, Play 배포 전)
+
+---
+
 ## [0.3.8+10] - 2026-12-15 (버그 일괄 수정 · 슬립 타이머 · 재생 큐 · UI 폴리시 · 카탈로그 리프레시)
 ### 버그 수정
 *   **플레이어 30초 오버레이 무한 재등장 수정**: 5초 자동 숨김 시 `_overlayDismissed = true`를 설정하고 `Timer`를 정리하도록 수정해 오버레이가 반복 표시되던 버그를 해결했습니다.

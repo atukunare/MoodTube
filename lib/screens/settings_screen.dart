@@ -34,7 +34,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() => _versionLabel = info.version);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _versionLabel = '0.3.8');
+      setState(() => _versionLabel = '0.3.9');
     }
   }
 

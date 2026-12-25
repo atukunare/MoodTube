@@ -780,7 +780,11 @@ class _ScapetuneBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppText.of(context);
     final state = context.watch<MoodTubeState>();
-    final video = spotlightVideoForQuery('', moodPresets.first,
+    final rockMood = moodPresets.firstWhere(
+      (m) => m.id == 'rock_energy',
+      orElse: () => moodPresets.first,
+    );
+    final video = spotlightVideoForQuery('', rockMood,
         isBlacklisted: state.isBlacklisted);
     final queue = scapetuneSpotlightQueue(isBlacklisted: state.isBlacklisted);
     return Material(
@@ -789,10 +793,19 @@ class _ScapetuneBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         onTap: () {
           final playQueue = queue.isNotEmpty ? queue : [video];
-          state.startPlayback(video, queue: playQueue, fullPlayer: true);
+          state.startPlayback(
+            video,
+            queue: playQueue,
+            moodId: rockMood.id,
+            fullPlayer: true,
+          );
           Navigator.of(context).push(
             MaterialPageRoute(
-                builder: (_) => PlayerScreen(item: video, queue: playQueue)),
+                builder: (_) => PlayerScreen(
+                      item: video,
+                      queue: playQueue,
+                      moodId: rockMood.id,
+                    )),
           );
         },
         child: Container(
@@ -841,7 +854,9 @@ class _ScapetuneBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      video.channelTitle,
+                      '${video.channelTitle} · Punk / Hardcore / Dubstep',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
