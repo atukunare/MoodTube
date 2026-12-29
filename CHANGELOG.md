@@ -4,6 +4,16 @@ MoodTube 프로젝트의 최초 알파 빌드부터 구글 플레이스토어 �
 
 ---
 
+## [0.4.0+12] - 2026-12-29 (Mood Spectrum × Open UI 전 화면 패밀리룩·인터랙션 업그레이드)
+### 변경 사항
+*   **디자인 토큰 & 모션 프리미티브 통합**: `DesignTokens`에 프로스트 글래스 크롬(`glassSurface`/`glassBorder`), 칩·스켈레톤·라운드 토큰과 `cardDecoration`/`glassDecoration`/`accentGlow`를 추가하고, `21ar/open-ui` 레퍼런스(YouTube Music `1311556708`, Apple Music `1352194170`/`1397339491`/`1889105194`, Family `1975833472`/`1138593296`/`1284269262`, Insight Timer `1427893408`, Moods Faster `1372240287`, Endel `1955223137`, Airbnb `1382587954`, Cosmos `1463945321`)를 반영한 `lib/widgets/motion.dart`(`TactileScale`, `SpringBookmarkButton`, `StaggeredReveal`, `SlidingSegmentedControl`, `SpectrumButton`, `MoodSkeletonCard`, `spectrumRoute`)를 구축했습니다. 모든 모션은 `MediaQuery.disableAnimations`(동작 줄이기)을 준수하며 AdMob 네이티브 광고 색상도 Mood Spectrum 표면 토큰과 일치시켰습니다.
+*   **플로팅 독 · 미니플레이어 · 무드 다이얼**: 블러 처리된 플로팅 필 독과 슬라이딩 인디케이터, 방향성 탭 전환, 플로팅 글래스 미니플레이어(`AnimatedSize` 등장/퇴장, YouTube 임베드 비차단 유지)를 적용했습니다. 무드 다이얼은 드래그 실시간 추적과 릴리즈 스프링 스냅을 분리하고 우측 하단 각도 클램핑 엣지 케이스를 수정했으며, 프로스트 `MoodDialSheet`에 실시간 무드 설명 필을 추가했습니다.
+*   **전 화면 패밀리룩 및 마이크로인터랙션 정렬**: 홈(활성 무드 필·스프링 북마크·스태거 리빌·주간 무드 바 진입 모션·무드 코너 틴트), 탐색(포커스 글로우 검색창·`SpectrumButton` CTA), 보관함(선택 필터 칩 중앙 자동 스크롤·카테고리별 배경 틴트·크로스페이드), 결과(스켈레톤 로더·재생시간 배지·스프링 북마크), 플레이어(무드 틴트·트랙 메타 크로스페이드·프로스트 슬립 타이머 시트·활성 대기열 도트), 설정(언어·테마 `SlidingSegmentedControl`·스펙트럼 스와치·아이콘 배지)까지 일괄 업그레이드했습니다.
+*   **검증**: `flutter analyze` **0 issues**, `flutter test` **26/26 통과**(좁은/넓은 뷰포트 탭·테마 전환, 다이얼 드래그-릴리즈 커밋, reduced-motion 테스트 추가).
+*   **릴리즈 산출물**: `dist/MoodTube-v0.4.0+12-release.apk`(58.5MB), `dist/MoodTube-v0.4.0+12-release.aab`(59.4MB) 빌드 완료 (`versionCode 12`, Play Console 프로덕션 업로드 대기).
+
+---
+
 ## [0.3.9+11] - 2026-12-25 (Scapetune 펑크/하드코어/덥스텝 전용 채널 리브랜딩 반영)
 ### 변경 사항
 *   **Scapetune 스포트라이트 에너지 무드 전용화**: `@my_scapetune` 채널의 펑크/하드코어/덥스텝 전환에 맞춰 `scapetuneEligibleMoodIds`(`rock_energy`, `workout_edm`, `party_dance`, `drive`, `gaming_focus`, `mood_energetic`, `mood_exciting`)에만 스포트라이트를 노출하도록 제한했습니다. 수면·카페·비 오는 밤·명상·클래식 등 잔잔한 무드에서는 더 이상 Scapetune이 강제 삽입되지 않습니다.

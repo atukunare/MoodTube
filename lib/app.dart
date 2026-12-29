@@ -89,15 +89,34 @@ class MoodTubeApp extends StatelessWidget {
               ),
             ),
             chipTheme: ChipThemeData(
-              backgroundColor: DesignTokens.panelAlt,
-              selectedColor: DesignTokens.violet.withValues(alpha: 0.16),
+              backgroundColor: DesignTokens.chipFill,
+              selectedColor: DesignTokens.chipSelectedFill,
+              checkmarkColor: DesignTokens.violet,
               labelStyle: TextStyle(
                   color: DesignTokens.sage,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700),
+              secondaryLabelStyle: TextStyle(
+                  color: DesignTokens.ink,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800),
               side: BorderSide(color: DesignTokens.cardBorder),
               shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(999))),
+            ),
+            snackBarTheme: SnackBarThemeData(
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: DesignTokens.isDark
+                  ? const Color(0xff232332)
+                  : const Color(0xff1e1d26),
+              contentTextStyle: const TextStyle(
+                color: Colors.white,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             iconButtonTheme: IconButtonThemeData(
               style: IconButton.styleFrom(

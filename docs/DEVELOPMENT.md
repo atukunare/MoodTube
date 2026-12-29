@@ -53,9 +53,10 @@ Scope: search and edit within this project folder unless an external path is exp
 2026-06-12 전면 리뉴얼. **명시적 요청 없이 이전 파스텔 오로라/뉴모피즘으로 되돌리지 마세요.**
 
 - **시그니처 4색 그라데이션** `DesignTokens.spectrum`: `#5b8cff` → `#8b5cf6` → `#ff5e8a` → `#ff8a56`
-- 표면: 다크 `#0a0a10` / `#15151e`, 라이트 `#f6f5f2` / 흰색 패널
+- 표면: 다크 `#0a0a10` / `#15151e`, 라이트 `#f6f5f2` / 흰색 패널 (+ 프로스트 글래스 크롬 `glassSurface` / `glassBorder`)
 - 핵심 위젯: `AuroraMoodDial`, `SmartPickCard`, `PremiumHeader`, `SoftBackdrop`, `QuickMoodChip`(탐색 탭)
-- 모듈 구조: 16개 독립 모듈 (`lib/state`, `lib/services`, `lib/screens`, `lib/widgets`, …)
+- 모션 프리미티브 (`lib/widgets/motion.dart`, `21ar/open-ui` 레퍼런스 기반): `TactileScale`, `SpringBookmarkButton`, `StaggeredReveal`, `SlidingSegmentedControl`, `SpectrumButton`, `MoodSkeletonCard`, `spectrumRoute` (모두 `MediaQuery.disableAnimations` reduced-motion 대응)
+- 모듈 구조: 17개 독립 모듈 (`lib/state`, `lib/services`, `lib/screens`, `lib/widgets`, …)
 - 홈 시트는 스마트 픽·최근 재생·무드 그리드. 상단 빠른 칩 행은 두지 않음 (다이얼·그리드와 중복).
 
 ## 검색, 스마트 픽, 재생

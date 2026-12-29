@@ -89,23 +89,23 @@ class _NativeAdSlotState extends State<_NativeAdSlot> {
           if (_ad == ad) _ad = null;
         },
       ),
-      // Built-in template (no native Android layout needed).
+      // Built-in template styled with Mood Spectrum surface tokens.
       nativeTemplateStyle: NativeTemplateStyle(
         templateType: TemplateType.small,
         mainBackgroundColor:
-            dark ? const Color(0xff211c33) : const Color(0xffffffff),
+            dark ? const Color(0xff15151e) : const Color(0xffffffff),
         cornerRadius: 20,
         primaryTextStyle: NativeTemplateTextStyle(
-          textColor: dark ? const Color(0xfff4f1fc) : const Color(0xff171926),
+          textColor: dark ? const Color(0xfff2f1f6) : const Color(0xff17161c),
           size: 15,
         ),
         secondaryTextStyle: NativeTemplateTextStyle(
-          textColor: dark ? const Color(0xff9b95b6) : const Color(0xff737b91),
+          textColor: dark ? const Color(0xff8b88a0) : const Color(0xff8b8894),
           size: 13,
         ),
         callToActionTextStyle: NativeTemplateTextStyle(
           textColor: Colors.white,
-          backgroundColor: const Color(0xff9b7cff),
+          backgroundColor: DesignTokens.violet,
           size: 14,
         ),
       ),

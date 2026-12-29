@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +14,8 @@ import 'package:moodtube/screens/results_screen.dart';
 import 'package:moodtube/services/share_service.dart';
 import 'package:moodtube/state/mood_tube_state.dart';
 import 'package:moodtube/theme/tokens.dart';
+import 'package:moodtube/widgets/motion.dart';
+import 'package:moodtube/widgets/navigation.dart';
 
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({
@@ -122,10 +125,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final reduced = MotionTokens.reduced(context);
     final state = context.watch<MoodTubeState>();
     final saved = state.isSaved(_item.videoId);
     final queue = state.playQueue;
     final sleepRemaining = state.sleepRemaining;
+    final activeMoodId = widget.moodId ?? state.currentMoodId;
+    final moodTint = activeMoodId != null
+        ? accentColorForMoodId(activeMoodId)
+        : DesignTokens.violet;
     final isLandscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
     final player = YoutubePlayer(
@@ -146,43 +154,56 @@ class _PlayerScreenState extends State<PlayerScreen> {
         title: Text(text.play),
         actions: [
           if (sleepRemaining != null)
-            TextButton.icon(
-              onPressed: () => _showSleepTimerSheet(context),
-              icon: const Icon(Icons.bedtime_rounded,
-                  size: 18, color: DesignTokens.violet),
-              label: Text(
-                _formatCountdown(sleepRemaining),
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: DesignTokens.violet,
+            TactileScale(
+              pressedScale: 0.92,
+              child: TextButton.icon(
+                onPressed: () => _showSleepTimerSheet(context),
+                icon: const Icon(Icons.bedtime_rounded,
+                    size: 18, color: DesignTokens.violet),
+                label: Text(
+                  _formatCountdown(sleepRemaining),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: DesignTokens.violet,
+                  ),
                 ),
               ),
             )
           else
-            IconButton(
-              tooltip: text.sleepTimer,
-              onPressed: () => _showSleepTimerSheet(context),
-              icon: const Icon(Icons.bedtime_outlined),
+            TactileScale(
+              pressedScale: 0.90,
+              child: IconButton(
+                tooltip: text.sleepTimer,
+                onPressed: () => _showSleepTimerSheet(context),
+                icon: const Icon(Icons.bedtime_outlined),
+              ),
             ),
-          IconButton(
-            tooltip: text.share,
-            onPressed: () => _shareCurrent(context),
-            icon: const Icon(Icons.share_rounded),
+          TactileScale(
+            pressedScale: 0.90,
+            child: IconButton(
+              tooltip: text.share,
+              onPressed: () => _shareCurrent(context),
+              icon: const Icon(Icons.share_rounded),
+            ),
           ),
         ],
       ),
       body: Stack(
         children: [
           SoftPage(
+            tint: moodTint,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 34),
               children: [
+                // Official YouTube embed frame — never covered by overlays.
                 Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: softPanelDecoration(color: DesignTokens.panelAlt),
+                  decoration: DesignTokens.cardDecoration(
+                    color: DesignTokens.panelAlt,
+                  ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     child: YoutubePlayerBuilder(
                       player: player,
                       builder: (context, player) => player,
@@ -190,88 +211,132 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Text(_item.title,
-                    style: TextStyle(
-                        fontSize: 21,
-                        height: 1.2,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                        color: DesignTokens.ink)),
-                const SizedBox(height: 8),
-                Text(_item.channelTitle,
-                    style: TextStyle(
-                        fontSize: 14,
-                        color: DesignTokens.sage,
-                        fontWeight: FontWeight.w700)),
-                const SizedBox(height: 6),
-                Text(
-                  '${text.duration(_item.durationSeconds)} · ${text.views(_item.viewCount)} · ${text.published(_item.publishedText)}',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: DesignTokens.muted,
+                AnimatedSwitcher(
+                  duration: reduced ? Duration.zero : MotionTokens.fast,
+                  switchInCurve: MotionTokens.smoothOut,
+                  child: Column(
+                    key: ValueKey(_item.videoId),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(_item.title,
+                                style: TextStyle(
+                                    fontSize: 21,
+                                    height: 1.22,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.4,
+                                    color: DesignTokens.ink)),
+                          ),
+                          const SizedBox(width: 6),
+                          SpringBookmarkButton(
+                            saved: saved,
+                            tooltip: saved ? text.saved : text.savePlaylist,
+                            size: 24,
+                            onPressed: () => state.toggleSaved(_item),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(_item.channelTitle,
+                          style: TextStyle(
+                              fontSize: 14,
+                              color: DesignTokens.sage,
+                              fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${text.duration(_item.durationSeconds)} · ${text.views(_item.viewCount)} · ${text.published(_item.publishedText)}',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: DesignTokens.muted,
+                        ),
+                      ),
+                      if (_item.tags.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: _item.tags
+                              .take(4)
+                              .map((tag) => Chip(
+                                    label: Text(text.tag(tag)),
+                                    visualDensity: VisualDensity.compact,
+                                  ))
+                              .toList(),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (_item.tags.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: _item.tags
-                        .take(4)
-                        .map((tag) => Chip(
-                              label: Text(text.tag(tag)),
-                              visualDensity: VisualDensity.compact,
-                            ))
-                        .toList(),
-                  ),
-                ],
                 if (queue.length > 1) ...[
                   const SizedBox(height: 16),
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: softPanelDecoration(
-                        color: DesignTokens.panel,
-                        shadow: DesignTokens.smallShadow),
+                    decoration: DesignTokens.cardDecoration(
+                      radius: 18,
+                      shadow: DesignTokens.smallShadow,
+                    ),
                     child: Row(
                       children: [
-                        IconButton(
-                          tooltip: text.previousTrack,
-                          onPressed: state.hasPreviousInQueue
-                              ? () {
-                                  final prev = state.stepToPreviousInQueue();
-                                  if (prev != null) {
-                                    HapticFeedback.selectionClick();
-                                    _swapToVideo(prev);
+                        TactileScale(
+                          pressedScale: 0.88,
+                          enabled: state.hasPreviousInQueue,
+                          child: IconButton(
+                            tooltip: text.previousTrack,
+                            onPressed: state.hasPreviousInQueue
+                                ? () {
+                                    final prev = state.stepToPreviousInQueue();
+                                    if (prev != null) {
+                                      HapticFeedback.selectionClick();
+                                      _swapToVideo(prev);
+                                    }
                                   }
-                                }
-                              : null,
-                          icon: const Icon(Icons.skip_previous_rounded),
+                                : null,
+                            icon: const Icon(Icons.skip_previous_rounded),
+                          ),
                         ),
                         Expanded(
-                          child: Text(
-                            '${state.playQueueIndex + 1} / ${queue.length}',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: DesignTokens.sage,
+                          child: Center(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: DesignTokens.panelAlt,
+                                borderRadius: BorderRadius.circular(999),
+                                border:
+                                    Border.all(color: DesignTokens.cardBorder),
+                              ),
+                              child: Text(
+                                '${state.playQueueIndex + 1} / ${queue.length}',
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: DesignTokens.ink,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                        IconButton(
-                          tooltip: text.nextTrack,
-                          onPressed: state.hasNextInQueue
-                              ? () {
-                                  final next = state.advanceToNextInQueue();
-                                  if (next != null) {
-                                    HapticFeedback.selectionClick();
-                                    _swapToVideo(next);
+                        TactileScale(
+                          pressedScale: 0.88,
+                          enabled: state.hasNextInQueue,
+                          child: IconButton(
+                            tooltip: text.nextTrack,
+                            onPressed: state.hasNextInQueue
+                                ? () {
+                                    final next = state.advanceToNextInQueue();
+                                    if (next != null) {
+                                      HapticFeedback.selectionClick();
+                                      _swapToVideo(next);
+                                    }
                                   }
-                                }
-                              : null,
-                          icon: const Icon(Icons.skip_next_rounded),
+                                : null,
+                            icon: const Icon(Icons.skip_next_rounded),
+                          ),
                         ),
                       ],
                     ),
@@ -281,28 +346,50 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => state.toggleSaved(_item),
-                        icon: Icon(saved
-                            ? Icons.bookmark
-                            : Icons.bookmark_add_outlined),
-                        label: Text(saved ? text.saved : text.savePlaylist),
+                      child: TactileScale(
+                        pressedScale: 0.96,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            state.toggleSaved(_item);
+                          },
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: saved
+                                ? DesignTokens.chipSelectedFill
+                                : DesignTokens.panelAlt,
+                            side: BorderSide(
+                              color: saved
+                                  ? DesignTokens.chipSelectedBorder
+                                  : DesignTokens.cardBorder,
+                            ),
+                            foregroundColor:
+                                saved ? DesignTokens.violet : DesignTokens.ink,
+                          ),
+                          icon: Icon(saved
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_add_outlined),
+                          label: Text(saved ? text.saved : text.savePlaylist),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          final mood =
-                              matchMood('${_item.title} ${_item.tags.join(' ')}');
-                          Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => ResultsScreen(mood: mood)));
-                        },
-                        icon: const Icon(Icons.queue_music),
-                        label: Text(
-                          text.similarPlaylists,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      child: TactileScale(
+                        pressedScale: 0.96,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            final mood = matchMood(
+                                '${_item.title} ${_item.tags.join(' ')}');
+                            Navigator.of(context).push(
+                              spectrumRoute(ResultsScreen(mood: mood)),
+                            );
+                          },
+                          icon: const Icon(Icons.queue_music_rounded),
+                          label: Text(
+                            text.similarPlaylists,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                     ),
@@ -311,7 +398,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 const SizedBox(height: 10),
                 SizedBox(
                   width: double.infinity,
-                  child: FilledButton.icon(
+                  child: SpectrumButton(
+                    height: 48,
+                    icon: Icons.open_in_new_rounded,
+                    label: text.openInYouTube,
                     onPressed: () async {
                       try {
                         await launchUrl(Uri.parse(_item.youtubeUrl),
@@ -320,8 +410,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         // Keep playback usable even if the in-app browser is absent.
                       }
                     },
-                    icon: const Icon(Icons.open_in_new),
-                    label: Text(text.openInYouTube),
                   ),
                 ),
                 if (queue.length > 1) ...[
@@ -466,103 +554,181 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _showSleepTimerSheet(BuildContext context) {
     final text = AppText.of(context);
     final state = context.read<MoodTubeState>();
+    final reduced = MotionTokens.reduced(context);
     const presets = [15, 30, 60, 90];
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.48),
       builder: (sheetContext) {
-        return Container(
-          decoration: BoxDecoration(
-            color: DesignTokens.sheet,
-            border: Border(top: BorderSide(color: DesignTokens.cardBorder)),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: DesignTokens.muted.withValues(alpha: 0.4),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      const Icon(Icons.bedtime_rounded,
-                          color: DesignTokens.violet, size: 22),
-                      const SizedBox(width: 8),
-                      Text(
-                        text.sleepTimer,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: DesignTokens.ink,
+        final remaining = state.sleepRemaining;
+        return ClipRRect(
+          borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(DesignTokens.radiusSheet)),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              decoration: BoxDecoration(
+                color: DesignTokens.sheet.withValues(alpha: 0.94),
+                border:
+                    Border(top: BorderSide(color: DesignTokens.glassBorder)),
+                borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(DesignTokens.radiusSheet)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: AnimatedSize(
+                  duration:
+                      reduced ? Duration.zero : MotionTokens.medium,
+                  curve: MotionTokens.smoothOut,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: DesignTokens.muted.withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    text.sleepTimerHelp,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: DesignTokens.muted,
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(11),
+                                color:
+                                    DesignTokens.violet.withValues(alpha: 0.16),
+                              ),
+                              child: const Icon(Icons.bedtime_rounded,
+                                  color: DesignTokens.violet, size: 19),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                text.sleepTimer,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.3,
+                                  color: DesignTokens.ink,
+                                ),
+                              ),
+                            ),
+                            if (remaining != null)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  gradient: DesignTokens.spectrumGradient,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  _formatCountdown(remaining),
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          text.sleepTimerHelp,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: DesignTokens.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            for (var i = 0; i < presets.length; i++) ...[
+                              if (i > 0) const SizedBox(width: 8),
+                              Expanded(
+                                child: TactileScale(
+                                  pressedScale: 0.93,
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      state.setSleepTimer(
+                                          Duration(minutes: presets[i]));
+                                      Navigator.of(sheetContext).pop();
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                              content: Text(text.sleepTimerSet(
+                                                  presets[i]))),
+                                        );
+                                      }
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 14),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: DesignTokens.panelAlt,
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                            color: DesignTokens.cardBorder),
+                                      ),
+                                      child: Text(
+                                        text.sleepTimerMinutes(presets[i]),
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: DesignTokens.ink,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        if (state.hasSleepTimer) ...[
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            child: TactileScale(
+                              child: OutlinedButton(
+                                onPressed: () {
+                                  state.cancelSleepTimer();
+                                  try {
+                                    controller.setVolume(100);
+                                  } catch (_) {}
+                                  Navigator.of(sheetContext).pop();
+                                  if (mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content:
+                                              Text(text.sleepTimerCanceled)),
+                                    );
+                                  }
+                                },
+                                child: Text(text.sleepTimerOff),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: presets
-                        .map((min) => FilledButton.tonal(
-                              onPressed: () {
-                                HapticFeedback.selectionClick();
-                                state.setSleepTimer(Duration(minutes: min));
-                                Navigator.of(sheetContext).pop();
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                        content: Text(text.sleepTimerSet(min))),
-                                  );
-                                }
-                              },
-                              child: Text(text.sleepTimerMinutes(min)),
-                            ))
-                        .toList(),
-                  ),
-                  if (state.hasSleepTimer) ...[
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () {
-                          state.cancelSleepTimer();
-                          try {
-                            controller.setVolume(100);
-                          } catch (_) {}
-                          Navigator.of(sheetContext).pop();
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(text.sleepTimerCanceled)),
-                            );
-                          }
-                        },
-                        child: Text(text.sleepTimerOff),
-                      ),
-                    ),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
@@ -687,68 +853,78 @@ class _QueueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final reduced = MotionTokens.reduced(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: active
-                  ? DesignTokens.violet.withValues(alpha: 0.14)
-                  : DesignTokens.panel,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
+      child: TactileScale(
+        pressedScale: 0.985,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: reduced ? Duration.zero : MotionTokens.fast,
+              curve: MotionTokens.smoothOut,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
                 color: active
-                    ? DesignTokens.violet.withValues(alpha: 0.45)
-                    : DesignTokens.cardBorder,
+                    ? DesignTokens.violet.withValues(alpha: 0.14)
+                    : DesignTokens.panel,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: active
+                      ? DesignTokens.violet.withValues(alpha: 0.45)
+                      : DesignTokens.cardBorder,
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  active
-                      ? Icons.graphic_eq_rounded
-                      : Icons.play_arrow_rounded,
-                  size: 20,
-                  color: active ? DesignTokens.violet : DesignTokens.muted,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight:
-                              active ? FontWeight.w800 : FontWeight.w700,
-                          color: active
-                              ? DesignTokens.violet
-                              : DesignTokens.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${item.channelTitle} · ${text.clockDuration(item.durationSeconds)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: DesignTokens.muted,
-                        ),
-                      ),
-                    ],
+              child: Row(
+                children: [
+                  Icon(
+                    active
+                        ? Icons.graphic_eq_rounded
+                        : Icons.play_arrow_rounded,
+                    size: 20,
+                    color: active ? DesignTokens.violet : DesignTokens.muted,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight:
+                                active ? FontWeight.w800 : FontWeight.w700,
+                            color: active
+                                ? DesignTokens.violet
+                                : DesignTokens.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${item.channelTitle} · ${text.clockDuration(item.durationSeconds)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: DesignTokens.muted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (active) ...[
+                    const SizedBox(width: 8),
+                    const StatusDot(color: DesignTokens.violet),
+                  ],
+                ],
+              ),
             ),
           ),
         ),

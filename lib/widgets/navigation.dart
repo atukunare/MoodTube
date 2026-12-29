@@ -1,4 +1,7 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
@@ -12,6 +15,7 @@ import 'package:moodtube/screens/settings_screen.dart';
 import 'package:moodtube/state/mood_tube_state.dart';
 import 'package:moodtube/theme/tokens.dart';
 import 'package:moodtube/widgets/mood_dial.dart';
+import 'package:moodtube/widgets/motion.dart';
 
 class ShellScreen extends StatefulWidget {
   const ShellScreen({super.key});
@@ -22,19 +26,30 @@ class ShellScreen extends StatefulWidget {
 
 class _ShellScreenState extends State<ShellScreen> {
   var index = 0;
+  var _slideDirection = 1;
   YoutubePlayerController? miniController;
   String? miniVideoId;
+
+  void _selectTab(int next) {
+    if (next == index) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _slideDirection = next > index ? 1 : -1;
+      index = next;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final text = AppText.of(context);
+    final reduced = MotionTokens.reduced(context);
     final screens = [
       HomeScreen(
-        onOpenExplore: () => setState(() => index = 1),
-        onOpenSettings: () => setState(() => index = 3),
+        onOpenExplore: () => _selectTab(1),
+        onOpenSettings: () => _selectTab(3),
       ),
       const ExploreScreen(),
-      LibraryScreen(onOpenExplore: () => setState(() => index = 1)),
+      LibraryScreen(onOpenExplore: () => _selectTab(1)),
       const SettingsScreen(),
     ];
     final playerState = context.watch<MoodTubeState>();
@@ -47,11 +62,30 @@ class _ShellScreenState extends State<ShellScreen> {
       backgroundColor: DesignTokens.background,
       body: SafeArea(
         bottom: false,
-        // Cross-fade between tabs so switching never snaps.
+        // Subtle directional slide + fade between tabs (Family 1975833472).
         child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          switchInCurve: Curves.easeOutCubic,
+          duration: reduced ? Duration.zero : const Duration(milliseconds: 240),
+          switchInCurve: MotionTokens.smoothOut,
           switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            if (reduced) {
+              return FadeTransition(opacity: animation, child: child);
+            }
+            final isIncoming = child.key == ValueKey(index);
+            final dx = isIncoming
+                ? 0.03 * _slideDirection
+                : -0.02 * _slideDirection;
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: Offset(dx, 0),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            );
+          },
           child: KeyedSubtree(key: ValueKey(index), child: screens[index]),
         ),
       ),
@@ -60,11 +94,26 @@ class _ShellScreenState extends State<ShellScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (showMini && miniController != null)
-              MiniPlayer(
-                  item: playing,
-                  controller: miniController!,
-                  resumeToken: playerState.miniPlayerResumeToken),
+            AnimatedSize(
+              duration:
+                  reduced ? Duration.zero : const Duration(milliseconds: 280),
+              curve: MotionTokens.smoothOut,
+              alignment: Alignment.bottomCenter,
+              child: AnimatedSwitcher(
+                duration: reduced
+                    ? Duration.zero
+                    : const Duration(milliseconds: 220),
+                switchInCurve: MotionTokens.smoothOut,
+                child: (showMini && miniController != null)
+                    ? MiniPlayer(
+                        key: ValueKey('mini_${playing.videoId}'),
+                        item: playing,
+                        controller: miniController!,
+                        resumeToken: playerState.miniPlayerResumeToken,
+                      )
+                    : const SizedBox.shrink(key: ValueKey('mini_empty')),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
               child: SizedBox(
@@ -73,43 +122,15 @@ class _ShellScreenState extends State<ShellScreen> {
                   clipBehavior: Clip.none,
                   alignment: Alignment.bottomCenter,
                   children: [
-                    Container(
-                      height: 62,
-                      decoration: BoxDecoration(
-                        color: DesignTokens.panel,
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: DesignTokens.cardBorder),
-                        boxShadow: DesignTokens.softShadow,
-                      ),
-                      child: Row(
-                        children: [
-                          _NavTab(
-                              icon: Icons.home_outlined,
-                              selectedIcon: Icons.home_rounded,
-                              label: text.home,
-                              selected: index == 0,
-                              onTap: () => setState(() => index = 0)),
-                          _NavTab(
-                              icon: Icons.explore_outlined,
-                              selectedIcon: Icons.explore_rounded,
-                              label: text.explore,
-                              selected: index == 1,
-                              onTap: () => setState(() => index = 1)),
-                          const SizedBox(width: 64),
-                          _NavTab(
-                              icon: Icons.bookmarks_outlined,
-                              selectedIcon: Icons.bookmarks_rounded,
-                              label: text.library,
-                              selected: index == 2,
-                              onTap: () => setState(() => index = 2)),
-                          _NavTab(
-                              icon: Icons.settings_outlined,
-                              selectedIcon: Icons.settings_rounded,
-                              label: text.settings,
-                              selected: index == 3,
-                              onTap: () => setState(() => index = 3)),
-                        ],
-                      ),
+                    _FloatingPillDock(
+                      selectedIndex: index,
+                      labels: [
+                        text.home,
+                        text.explore,
+                        text.library,
+                        text.settings,
+                      ],
+                      onSelect: _selectTab,
                     ),
                     Align(
                       alignment: Alignment.topCenter,
@@ -158,6 +179,105 @@ class _ShellScreenState extends State<ShellScreen> {
   }
 }
 
+/// Frosted floating bottom dock with a spring-gliding active pill indicator
+/// (Family Bottom Navigation 1975833472).
+class _FloatingPillDock extends StatelessWidget {
+  const _FloatingPillDock({
+    required this.selectedIndex,
+    required this.labels,
+    required this.onSelect,
+  });
+
+  final int selectedIndex;
+  final List<String> labels;
+  final ValueChanged<int> onSelect;
+
+  static const double _centerGap = 68;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MotionTokens.reduced(context);
+    final dark = DesignTokens.isDark;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          height: 62,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: DesignTokens.glassDecoration(),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final slotWidth = (constraints.maxWidth - _centerGap) / 4;
+              final pillLeft = selectedIndex < 2
+                  ? slotWidth * selectedIndex
+                  : slotWidth * 2 + _centerGap + slotWidth * (selectedIndex - 2);
+              return Stack(
+                children: [
+                  AnimatedPositioned(
+                    duration: reduced
+                        ? Duration.zero
+                        : const Duration(milliseconds: 280),
+                    curve: reduced ? Curves.linear : MotionTokens.snappy,
+                    left: pillLeft + 3,
+                    top: 6,
+                    bottom: 6,
+                    width: (slotWidth - 6).clamp(24.0, double.infinity),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: DesignTokens.violet
+                            .withValues(alpha: dark ? 0.22 : 0.12),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: DesignTokens.violet
+                              .withValues(alpha: dark ? 0.34 : 0.22),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      _NavTab(
+                        icon: Icons.home_outlined,
+                        selectedIcon: Icons.home_rounded,
+                        label: labels[0],
+                        selected: selectedIndex == 0,
+                        onTap: () => onSelect(0),
+                      ),
+                      _NavTab(
+                        icon: Icons.explore_outlined,
+                        selectedIcon: Icons.explore_rounded,
+                        label: labels[1],
+                        selected: selectedIndex == 1,
+                        onTap: () => onSelect(1),
+                      ),
+                      const SizedBox(width: _centerGap),
+                      _NavTab(
+                        icon: Icons.bookmarks_outlined,
+                        selectedIcon: Icons.bookmarks_rounded,
+                        label: labels[2],
+                        selected: selectedIndex == 2,
+                        onTap: () => onSelect(2),
+                      ),
+                      _NavTab(
+                        icon: Icons.settings_outlined,
+                        selectedIcon: Icons.settings_rounded,
+                        label: labels[3],
+                        selected: selectedIndex == 3,
+                        onTap: () => onSelect(3),
+                      ),
+                    ],
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _NavTab extends StatelessWidget {
   const _NavTab({
     required this.icon,
@@ -176,22 +296,48 @@ class _NavTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? DesignTokens.violet : DesignTokens.muted;
+    final reduced = MotionTokens.reduced(context);
     return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(selected ? selectedIcon : icon, size: 23, color: color),
-            const SizedBox(height: 3),
-            Text(label,
-                style: TextStyle(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: TactileScale(
+          pressedScale: 0.90,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onTap,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedScale(
+                  scale: selected ? 1.08 : 1.0,
+                  duration: reduced ? Duration.zero : MotionTokens.fast,
+                  curve: MotionTokens.resolveSpring(context),
+                  child: Icon(
+                    selected ? selectedIcon : icon,
+                    size: 22,
+                    color: color,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                AnimatedDefaultTextStyle(
+                  duration: reduced ? Duration.zero : MotionTokens.fast,
+                  style: TextStyle(
                     fontSize: 12,
                     height: 1,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                    color: color)),
-          ],
+                    color: selected ? DesignTokens.ink : DesignTokens.muted,
+                  ),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -209,24 +355,42 @@ class _CenterGlowButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: DesignTokens.spectrum,
+      child: TactileScale(
+        pressedScale: 0.90,
+        child: GestureDetector(
+          onTap: () {
+            HapticFeedback.mediumImpact();
+            onTap();
+          },
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: DesignTokens.spectrum,
+              ),
+              border: Border.all(color: DesignTokens.background, width: 3),
+              boxShadow: DesignTokens.glowShadow,
             ),
-            border: Border.all(color: DesignTokens.background, width: 3),
-            boxShadow: DesignTokens.glowShadow,
+            child: Container(
+              margin: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.24),
+                ),
+              ),
+              child: const Icon(
+                Icons.graphic_eq_rounded,
+                color: Colors.white,
+                size: 27,
+              ),
+            ),
           ),
-          child: const Icon(Icons.graphic_eq_rounded,
-              color: Colors.white, size: 28),
         ),
       ),
     );
@@ -349,85 +513,134 @@ class _MiniPlayerState extends State<MiniPlayer> {
     final text = AppText.of(context);
     final state = context.watch<MoodTubeState>();
     final sleepRemaining = state.sleepRemaining;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-      decoration: BoxDecoration(
-          color: DesignTokens.panel,
-          border: Border(top: BorderSide(color: DesignTokens.line))),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 124,
-            height: 70,
-            child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: YoutubePlayer(
-                  controller: widget.controller,
-                )),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Semantics(
-              button: true,
-              label: text.openFullPlayer,
-              child: InkWell(
-                onTap: _openFullPlayer,
-                borderRadius: BorderRadius.circular(8),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(widget.item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                              color: DesignTokens.ink)),
-                      const SizedBox(height: 3),
-                      Row(
-                        children: [
-                          if (sleepRemaining != null) ...[
-                            const Icon(Icons.bedtime_rounded,
-                                size: 12, color: DesignTokens.violet),
-                            const SizedBox(width: 3),
-                            Text(
-                              '${sleepRemaining.inMinutes}:${(sleepRemaining.inSeconds % 60).toString().padLeft(2, '0')} · ',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                                color: DesignTokens.violet,
-                              ),
-                            ),
-                          ],
-                          Expanded(
-                            child: Text(widget.item.channelTitle,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 2),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(8, 8, 6, 8),
+            decoration: DesignTokens.glassDecoration(
+              radius: 20,
+              shadow: DesignTokens.cardShadow,
+            ),
+            child: Row(
+              children: [
+                // Official YouTube embed — kept completely unobstructed.
+                SizedBox(
+                  width: 124,
+                  height: 70,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: YoutubePlayer(
+                      controller: widget.controller,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    label: text.openFullPlayer,
+                    child: TactileScale(
+                      pressedScale: 0.98,
+                      child: InkWell(
+                        onTap: _openFullPlayer,
+                        borderRadius: BorderRadius.circular(10),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                widget.item.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: DesignTokens.muted)),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.2,
+                                  color: DesignTokens.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  if (sleepRemaining != null) ...[
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
+                                      margin: const EdgeInsets.only(right: 6),
+                                      decoration: BoxDecoration(
+                                        color: DesignTokens.violet
+                                            .withValues(alpha: 0.16),
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(Icons.bedtime_rounded,
+                                              size: 11,
+                                              color: DesignTokens.violet),
+                                          const SizedBox(width: 3),
+                                          Text(
+                                            '${sleepRemaining.inMinutes}:${(sleepRemaining.inSeconds % 60).toString().padLeft(2, '0')}',
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: DesignTokens.violet,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                  Expanded(
+                                    child: Text(
+                                      widget.item.channelTitle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: DesignTokens.muted,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                TactileScale(
+                  pressedScale: 0.88,
+                  child: IconButton(
+                    tooltip: text.openFullPlayer,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _openFullPlayer,
+                    icon: const Icon(Icons.keyboard_arrow_up_rounded),
+                  ),
+                ),
+                TactileScale(
+                  pressedScale: 0.88,
+                  child: IconButton(
+                    tooltip: text.close,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: state.clearCurrentPlaying,
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                  ),
+                ),
+              ],
             ),
           ),
-          IconButton(
-              tooltip: text.openFullPlayer,
-              onPressed: _openFullPlayer,
-              icon: const Icon(Icons.keyboard_arrow_up_rounded)),
-          IconButton(
-              tooltip: text.close,
-              onPressed: state.clearCurrentPlaying,
-              icon: const Icon(Icons.close)),
-        ],
+        ),
       ),
     );
   }
@@ -436,13 +649,16 @@ class _MiniPlayerState extends State<MiniPlayer> {
     final state = context.read<MoodTubeState>();
     final queue = state.playQueue;
     state.setFullPlayerActive(true);
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => PlayerScreen(
-        item: widget.item,
-        queue: queue.isEmpty ? [widget.item] : queue,
-        moodId: state.currentMoodId,
+    Navigator.of(context).push(
+      spectrumRoute(
+        PlayerScreen(
+          item: widget.item,
+          queue: queue.isEmpty ? [widget.item] : queue,
+          moodId: state.currentMoodId,
+        ),
+        vertical: true,
       ),
-    ));
+    );
   }
 
   void _playAfterVisible() {
@@ -484,6 +700,12 @@ class PremiumHeader extends StatelessWidget {
                 end: Alignment.bottomCenter,
                 colors: DesignTokens.spectrum,
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: accent.withValues(alpha: 0.35),
+                  blurRadius: 10,
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 16),
@@ -528,15 +750,15 @@ class StatusDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 12,
-      height: 12,
+      width: 10,
+      height: 10,
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-              color: color.withValues(alpha: 0.42),
-              blurRadius: 12,
+              color: color.withValues(alpha: 0.48),
+              blurRadius: 10,
               spreadRadius: 1)
         ],
       ),

@@ -12,6 +12,7 @@ import 'package:moodtube/screens/library_screen.dart';
 import 'package:moodtube/services/search_service.dart';
 import 'package:moodtube/state/mood_tube_state.dart';
 import 'package:moodtube/widgets/mood_dial.dart';
+import 'package:moodtube/widgets/motion.dart';
 
 void main() {
   setUp(() {
@@ -541,5 +542,133 @@ void main() {
     );
     expect(failed, isTrue);
     expect(results, isNotEmpty);
+  });
+
+  testWidgets('floating dock switches all tabs cleanly on narrow viewport',
+      (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => MoodTubeState(),
+        child: const MoodTubeApp(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Switch through Explore -> Library -> Settings -> Home.
+    await tester.tap(find.text('Explore'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Try searching'), findsOneWidget);
+
+    await tester.tap(find.text('Library'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('No saved playlists yet.'), findsOneWidget);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Dark'), findsOneWidget);
+
+    // Switch theme via SlidingSegmentedControl.
+    await tester.tap(find.text('Dark'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Home'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Mood'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Verify wide viewport renders without layout exceptions as well.
+    await tester.binding.setSurfaceSize(const Size(1024, 800));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Mood'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('aurora mood dial drag updates preview and commits on release',
+      (WidgetTester tester) async {
+    var committed = dialMoodPresets.first;
+
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => MoodTubeState(),
+        child: MaterialApp(
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              return Scaffold(
+                body: AuroraMoodDial(
+                  moods: dialMoodPresets,
+                  selectedMood: committed,
+                  onMoodSelected: (mood) => setState(() => committed = mood),
+                  onPrimaryAction: () {},
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    final paintBox = tester.getRect(find.descendant(
+      of: find.byType(AuroraMoodDial),
+      matching: find.byType(CustomPaint),
+    ));
+    // Drag across the upper arc from left-center toward the right side (Exciting).
+    await tester.dragFrom(
+      Offset(paintBox.left + 80, paintBox.top + 130),
+      const Offset(180, -30),
+    );
+    await tester.pumpAndSettle();
+
+    expect(committed.id, isNot(dialMoodPresets.first.id));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('SpringBookmarkButton and SlidingSegmentedControl respect reduced motion',
+      (WidgetTester tester) async {
+    var saved = false;
+    var selected = 'a';
+
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: MaterialApp(
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              return Scaffold(
+                body: Column(
+                  children: [
+                    SpringBookmarkButton(
+                      saved: saved,
+                      tooltip: 'Save',
+                      onPressed: () => setState(() => saved = !saved),
+                    ),
+                    SlidingSegmentedControl<String>(
+                      selected: selected,
+                      options: const [
+                        SegmentOption(value: 'a', label: 'Alpha'),
+                        SegmentOption(value: 'b', label: 'Beta'),
+                      ],
+                      onChanged: (next) => setState(() => selected = next),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(SpringBookmarkButton));
+    await tester.pumpAndSettle();
+    expect(saved, isTrue);
+
+    await tester.tap(find.text('Beta'));
+    await tester.pumpAndSettle();
+    expect(selected, 'b');
+    expect(tester.takeException(), isNull);
   });
 }

@@ -1,10 +1,10 @@
-# Google Play listing copy (2026-12-25)
+# Google Play listing copy (2026-12-29)
 
 Package: `com.moodtube.app`
 Default language: English. Also fill Korean and Chinese (Simplified).
 Do not use emoji, ALL CAPS, "best"/"#1"/"free", or download CTAs in title or short description.
 
-**Status:** uploaded and submitted for review 2026-12-25. Production **0.3.9+11** (`dist/MoodTube-v0.3.9+11-release.aab`, versionCode 11, 59.3MB) with en-US/ko-KR/zh-CN release notes is in review (previous live: 0.3.8+10). Listing copy unchanged since 0.3.7.
+**Status:** release artifacts built 2026-12-29 for **0.4.0+12** (`dist/MoodTube-v0.4.0+12-release.aab`, versionCode 12, 59.4MB) with en-US/ko-KR/zh-CN release notes ready for Play Console production upload (previous submitted: 0.3.9+11). Listing copy unchanged since 0.3.7.
 
 ---
 
@@ -74,31 +74,31 @@ Privacy policy: https://legitstudio.cc/moodtube/privacy
 隐私政策：https://legitstudio.cc/moodtube/privacy
 ```
 
-## Release notes / What's new (this version 0.3.9+11)
+## Release notes / What's new (this version 0.4.0+12)
 
 ### en-US
 
 ```
-Aligned Scapetune channel picks with Punk, Hardcore, and Dubstep for high-energy moods, removed unavailable older chill streams from calm moods, and refreshed the curated playlist catalog.
+Upgraded the Mood Spectrum interface and motion across every screen: frosted floating navigation dock with a sliding indicator, smoother mood dial scrubbing and spring snap, animated bookmarks, skeleton loading, and sliding controls in Settings. Respects reduced-motion accessibility settings.
 ```
 
 ### ko-KR
 
 ```
-Scapetune 추천을 펑크·하드코어·덥스텝 중심의 에너지 무드 전용으로 정비하고, 재생 불가한 기존 영상을 제거해 잔잔한 무드 추천 정확도와 카탈로그 안정성을 높였습니다.
+전 화면의 Mood Spectrum UI와 인터랙션을 업그레이드했습니다. 슬라이딩 인디케이터가 적용된 프로스트 플로팅 독, 더 부드러운 무드 다이얼 드래그·스프링 스냅, 스프링 북마크, 스켈레톤 로딩, 설정 슬라이딩 컨트롤을 추가했으며 동작 줄이기 접근성 설정을 지원합니다.
 ```
 
 ### zh-CN
 
 ```
-将 Scapetune 频道推荐调整为高能量心情专属的朋克、硬核与回响贝斯歌单，移除已失效的旧视频，提升了舒缓心情推荐准确度与歌单稳定性。
+全面升级了 Mood Spectrum 界面与交互动效：新增带滑动指示器的磨砂悬浮导航栏、更顺滑的心情转盘拖动与弹性吸附、书签弹跳反馈、骨架屏加载以及设置页滑动分段控件，并完整支持减弱动态效果无障碍设置。
 ```
 
 ## Play Console upload notes
 
-- AAB: `dist/MoodTube-v0.3.9+11-release.aab`
-- APK: `dist/MoodTube-v0.3.9+11-release.apk`
-- Track: Production (same as v0.3.8). Do not create a new app.
-- Paste release notes on the 0.3.9+11 production release (en-US, ko-KR, zh-CN).
+- AAB: `dist/MoodTube-v0.4.0+12-release.aab`
+- APK: `dist/MoodTube-v0.4.0+12-release.apk`
+- Track: Production (same as v0.3.9). Do not create a new app.
+- Paste release notes on the 0.4.0+12 production release (en-US, ko-KR, zh-CN).
 - Do not change screenshots, feature graphic, or Data safety in this pass unless the console blocks the release.
 - After upload, submit for review if the console offers it. Do not publish to a new country. Do not change the package name.

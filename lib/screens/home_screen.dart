@@ -15,6 +15,7 @@ import 'package:moodtube/screens/results_screen.dart';
 import 'package:moodtube/state/mood_tube_state.dart';
 import 'package:moodtube/theme/tokens.dart';
 import 'package:moodtube/widgets/mood_dial.dart';
+import 'package:moodtube/widgets/motion.dart';
 import 'package:moodtube/widgets/navigation.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -115,11 +116,18 @@ class _HomeScreenState extends State<HomeScreen> {
             isPrimaryBusy: isDialStarting,
             showFooter: false,
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+            child: _ActiveMoodPill(
+              mood: selectedDial,
+              onTap: () => _browseSelectedMood(selectedDial),
+            ),
+          ),
           // Content sheet: a shadowed rounded box that tucks the bottom of
           // the dial circle behind it (reference look).
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(20, 30, 20, 28),
+            padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
             decoration: BoxDecoration(
               // Top is a touch translucent so the dial softly melts into the
               // box; it turns solid a little below the seam.
@@ -127,13 +135,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  DesignTokens.sheet.withValues(alpha: 0.55),
+                  DesignTokens.sheet.withValues(alpha: 0.72),
                   DesignTokens.sheet,
                 ],
-                stops: const [0.0, 0.12],
+                stops: const [0.0, 0.10],
               ),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(34)),
+              border: Border(top: BorderSide(color: DesignTokens.cardBorder)),
+              borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(DesignTokens.radiusSheet)),
               boxShadow: [
                 BoxShadow(
                     color: (DesignTokens.isDark
@@ -201,8 +210,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 14),
                 for (var i = 0; i < featured.length; i++) ...[
-                  SmartPickCard(
-                      item: featured[i], accent: DesignTokens.moodColor(i)),
+                  StaggeredReveal(
+                    index: i,
+                    child: SmartPickCard(
+                        item: featured[i], accent: DesignTokens.moodColor(i)),
+                  ),
                   // sponsored slot after the 3rd pick (renders nothing until
                   // an ad loads; always nothing on web)
                   if (i == 2) ads.smartPickAd(),
@@ -276,9 +288,12 @@ class _HomeScreenState extends State<HomeScreen> {
       final item = results.first;
       state.startPlayback(item,
           queue: results, moodId: mood.id, fullPlayer: true);
-      Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) =>
-              PlayerScreen(item: item, queue: results, moodId: mood.id)));
+      Navigator.of(context).push(
+        spectrumRoute(
+          PlayerScreen(item: item, queue: results, moodId: mood.id),
+          vertical: true,
+        ),
+      );
     } finally {
       if (mounted) setState(() => isDialStarting = false);
     }
@@ -286,7 +301,73 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _browseSelectedMood(MoodPreset mood) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ResultsScreen(mood: mood)),
+      spectrumRoute(ResultsScreen(mood: mood)),
+    );
+  }
+}
+
+class _ActiveMoodPill extends StatelessWidget {
+  const _ActiveMoodPill({required this.mood, required this.onTap});
+
+  final MoodPreset mood;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppText.of(context);
+    final accent = atmosphereAccent(mood.id);
+    final reduced = MotionTokens.reduced(context);
+    return Center(
+      child: TactileScale(
+        pressedScale: 0.96,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: reduced ? Duration.zero : MotionTokens.medium,
+              curve: MotionTokens.smoothOut,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: DesignTokens.panel.withValues(
+                    alpha: DesignTokens.isDark ? 0.72 : 0.82),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.34),
+                ),
+                boxShadow: DesignTokens.smallShadow,
+              ),
+              child: AnimatedSwitcher(
+                duration: reduced ? Duration.zero : MotionTokens.fast,
+                child: Row(
+                  key: ValueKey(mood.id),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    StatusDot(color: accent),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        text.moodDescription(mood.id),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: DesignTokens.sage,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(Icons.chevron_right_rounded,
+                        size: 16, color: accent),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -308,28 +389,36 @@ class _CircleIconButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          width: 46,
-          height: 46,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: gradient
-                ? const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: DesignTokens.spectrum,
-                  )
-                : null,
-            color: gradient ? null : DesignTokens.panelAlt,
-            border: Border.all(color: DesignTokens.cardBorder),
-            boxShadow: DesignTokens.smallShadow,
+      child: TactileScale(
+        pressedScale: 0.90,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            width: 46,
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: gradient
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: DesignTokens.spectrum,
+                    )
+                  : null,
+              color: gradient ? null : DesignTokens.panelAlt,
+              border: Border.all(
+                  color: gradient
+                      ? Colors.white.withValues(alpha: 0.18)
+                      : DesignTokens.cardBorder),
+              boxShadow: gradient
+                  ? DesignTokens.accentGlow(DesignTokens.violet)
+                  : DesignTokens.smallShadow,
+            ),
+            child: Icon(icon,
+                size: 22, color: gradient ? Colors.white : DesignTokens.ink),
           ),
-          child: Icon(icon,
-              size: 22, color: gradient ? Colors.white : DesignTokens.ink),
         ),
       ),
     );
@@ -416,11 +505,13 @@ class QuickMoodChip extends StatelessWidget {
         : DesignTokens.moodColor(max(0, moodIndex));
     return SizedBox(
       width: 72,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => ResultsScreen(mood: mood)),
-        ),
+      child: TactileScale(
+        pressedScale: 0.93,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => Navigator.of(context).push(
+            spectrumRoute(ResultsScreen(mood: mood)),
+          ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -458,6 +549,7 @@ class QuickMoodChip extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -472,76 +564,91 @@ class MoodCard extends StatelessWidget {
     final text = AppText.of(context);
     final moodIndex = moodPresets.indexWhere((item) => item.id == mood.id);
     final accent = DesignTokens.moodColor(max(0, moodIndex));
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ResultsScreen(mood: mood)),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: auroraPanelDecoration(
-            color: DesignTokens.panel, shadow: DesignTokens.cardShadow),
-        child: Stack(
-          children: [
-            Positioned(
-              left: 0,
-              top: 0,
-              child: StatusDot(color: accent),
+    return TactileScale(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: () => Navigator.of(context).push(
+          spectrumRoute(ResultsScreen(mood: mood)),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: DesignTokens.panel,
+            gradient: RadialGradient(
+              center: const Alignment(0.95, -0.95),
+              radius: 1.25,
+              colors: [
+                accent.withValues(alpha: DesignTokens.isDark ? 0.14 : 0.09),
+                DesignTokens.panel,
+              ],
             ),
-            Positioned(
-              right: 0,
-              top: 0,
-              child: Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: DesignTokens.panelAlt,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: DesignTokens.line),
-                  boxShadow: DesignTokens.smallShadow,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: DesignTokens.cardBorder),
+            boxShadow: DesignTokens.cardShadow,
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                left: 0,
+                top: 0,
+                child: StatusDot(color: accent),
+              ),
+              Positioned(
+                right: 0,
+                top: 0,
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: DesignTokens.panelAlt,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: DesignTokens.line),
+                    boxShadow: DesignTokens.smallShadow,
+                  ),
+                  child: MoodGlyph(moodId: mood.id, accent: accent),
                 ),
-                child: MoodGlyph(moodId: mood.id, accent: accent),
               ),
-            ),
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                      width: 34,
-                      height: 4,
-                      decoration: BoxDecoration(
-                          color: accent,
-                          borderRadius: BorderRadius.circular(8))),
-                  const SizedBox(height: 9),
-                  Text(
-                    text.moodName(mood.id),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 16,
-                        height: 1.12,
-                        fontWeight: FontWeight.w800,
-                        color: DesignTokens.ink),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    text.moodDescription(mood.id),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 12,
-                        height: 1.3,
-                        fontWeight: FontWeight.w500,
-                        color: DesignTokens.muted),
-                  ),
-                ],
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                        width: 30,
+                        height: 3.5,
+                        decoration: BoxDecoration(
+                            color: accent,
+                            borderRadius: BorderRadius.circular(8))),
+                    const SizedBox(height: 9),
+                    Text(
+                      text.moodName(mood.id),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 16,
+                          height: 1.12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                          color: DesignTokens.ink),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      text.moodDescription(mood.id),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          fontSize: 12,
+                          height: 1.3,
+                          fontWeight: FontWeight.w500,
+                          color: DesignTokens.muted),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -605,163 +712,162 @@ class _SmartPickCardState extends State<SmartPickCard> {
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () {
-            final queue = state.smartRecommendations;
-            state.startPlayback(widget.item, queue: queue, fullPlayer: true);
-            // Track click for Scapetune spotlight cards
-            if (isSpotlight) {
-              context.read<MoodTubeState>().trackClick(
-                    widget.item.videoId,
-                    widget.item.channelTitle,
-                  );
-            }
-            Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => PlayerScreen(item: widget.item, queue: queue)));
-          },
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: auroraPanelDecoration(
-                color: DesignTokens.panel, shadow: DesignTokens.cardShadow),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 68,
-                  height: 68,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: CachedNetworkImage(
-                          imageUrl: widget.item.thumbnailUrl,
-                          fit: BoxFit.cover,
-                          placeholder: (_, __) => const Center(
-                            child: SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 1.5,
-                                color: Colors.white70,
-                              ),
-                            ),
-                          ),
-                          errorWidget: (_, __, ___) =>
-                              const ThumbnailFallback(),
-                        ),
-                      ),
-                      Center(
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.82),
-                            shape: BoxShape.circle,
-                            boxShadow: DesignTokens.smallShadow,
-                          ),
-                          child: Icon(Icons.play_arrow_rounded,
-                              color: widget.accent, size: 18),
-                        ),
-                      ),
-                    ],
-                  ),
+      child: TactileScale(
+        pressedScale: 0.985,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () {
+              final queue = state.smartRecommendations;
+              state.startPlayback(widget.item, queue: queue, fullPlayer: true);
+              // Track click for Scapetune spotlight cards
+              if (isSpotlight) {
+                context.read<MoodTubeState>().trackClick(
+                      widget.item.videoId,
+                      widget.item.channelTitle,
+                    );
+              }
+              Navigator.of(context).push(
+                spectrumRoute(
+                  PlayerScreen(item: widget.item, queue: queue),
+                  vertical: true,
                 ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(widget.item.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 14,
-                              height: 1.25,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2,
-                              color: DesignTokens.ink)),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          if (isSpotlight) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 1),
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.all(9),
+              decoration: DesignTokens.cardDecoration(radius: 22),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 68,
+                    height: 68,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: CachedNetworkImage(
+                            imageUrl: widget.item.thumbnailUrl,
+                            fit: BoxFit.cover,
+                            placeholder: (_, __) => DecoratedBox(
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(7),
-                                gradient: DesignTokens.spectrumGradient,
+                                color: DesignTokens.shimmerBase,
                               ),
-                              // 12 is the design-system minimum font size.
-                              child: Text(
-                                  state.badgeVariant == 'B'
-                                      ? text.badgeMoodChannel
-                                      : text.badgeFeatured,
-                                  style: const TextStyle(
-                                      fontSize: 12,
-                                      height: 1.4,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white)),
                             ),
-                            const SizedBox(width: 6),
+                            errorWidget: (_, __, ___) =>
+                                const ThumbnailFallback(),
+                          ),
+                        ),
+                        Center(
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.56),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.72),
+                                width: 1.2,
+                              ),
+                            ),
+                            child: const Icon(Icons.play_arrow_rounded,
+                                color: Colors.white, size: 18),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(widget.item.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 14,
+                                height: 1.25,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2,
+                                color: DesignTokens.ink)),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            if (isSpotlight) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 7, vertical: 1),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(7),
+                                  gradient: DesignTokens.spectrumGradient,
+                                ),
+                                // 12 is the design-system minimum font size.
+                                child: Text(
+                                    state.badgeVariant == 'B'
+                                        ? text.badgeMoodChannel
+                                        : text.badgeFeatured,
+                                    style: const TextStyle(
+                                        fontSize: 12,
+                                        height: 1.4,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white)),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            if (tags.isNotEmpty)
+                              Flexible(
+                                child: Text(tags.join(' · '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: widget.accent)),
+                              ),
                           ],
-                          if (tags.isNotEmpty)
+                        ),
+                        const SizedBox(height: 5),
+                        Row(
+                          children: [
+                            Icon(Icons.headphones_rounded,
+                                size: 13, color: DesignTokens.muted),
+                            const SizedBox(width: 4),
                             Flexible(
-                              child: Text(tags.join(' · '),
+                              child: Text(text.listeners(widget.item.viewCount),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                       fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: widget.accent)),
+                                      fontWeight: FontWeight.w700,
+                                      color: DesignTokens.muted)),
                             ),
-                        ],
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        children: [
-                          Icon(Icons.headphones_rounded,
-                              size: 13, color: DesignTokens.muted),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(text.listeners(widget.item.viewCount),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                            const SizedBox(width: 10),
+                            Icon(Icons.schedule_rounded,
+                                size: 13, color: DesignTokens.muted),
+                            const SizedBox(width: 4),
+                            Text(
+                                text.clockDuration(widget.item.durationSeconds),
                                 style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color: DesignTokens.muted)),
-                          ),
-                          const SizedBox(width: 10),
-                          Icon(Icons.schedule_rounded,
-                              size: 13, color: DesignTokens.muted),
-                          const SizedBox(width: 4),
-                          Text(text.clockDuration(widget.item.durationSeconds),
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: DesignTokens.muted)),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: saved ? text.saved : text.save,
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () =>
-                      context.read<MoodTubeState>().toggleSaved(widget.item),
-                  icon: Icon(
-                      saved
-                          ? Icons.bookmark_rounded
-                          : Icons.bookmark_border_rounded,
-                      color: saved ? DesignTokens.violet : DesignTokens.muted,
-                      size: 22),
-                ),
-              ],
+                  SpringBookmarkButton(
+                    saved: saved,
+                    tooltip: saved ? text.saved : text.save,
+                    onPressed: () =>
+                        context.read<MoodTubeState>().toggleSaved(widget.item),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -787,31 +893,37 @@ class _ScapetuneBanner extends StatelessWidget {
     final video = spotlightVideoForQuery('', rockMood,
         isBlacklisted: state.isBlacklisted);
     final queue = scapetuneSpotlightQueue(isBlacklisted: state.isBlacklisted);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(24),
-        onTap: () {
-          final playQueue = queue.isNotEmpty ? queue : [video];
-          state.startPlayback(
-            video,
-            queue: playQueue,
-            moodId: rockMood.id,
-            fullPlayer: true,
-          );
-          Navigator.of(context).push(
-            MaterialPageRoute(
-                builder: (_) => PlayerScreen(
-                      item: video,
-                      queue: playQueue,
-                      moodId: rockMood.id,
-                    )),
-          );
-        },
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: auroraPanelDecoration(
-              color: DesignTokens.panel, shadow: DesignTokens.cardShadow),
+    return TactileScale(
+      pressedScale: 0.985,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () {
+            final playQueue = queue.isNotEmpty ? queue : [video];
+            state.startPlayback(
+              video,
+              queue: playQueue,
+              moodId: rockMood.id,
+              fullPlayer: true,
+            );
+            Navigator.of(context).push(
+              spectrumRoute(
+                PlayerScreen(
+                  item: video,
+                  queue: playQueue,
+                  moodId: rockMood.id,
+                ),
+                vertical: true,
+              ),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: DesignTokens.cardDecoration(
+              radius: 24,
+              borderColor: DesignTokens.violet.withValues(alpha: 0.30),
+            ),
           child: Row(
             children: [
               SizedBox(
@@ -870,13 +982,14 @@ class _ScapetuneBanner extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
+                  gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: DesignTokens.spectrum,
                   ),
+                  boxShadow: DesignTokens.accentGlow(DesignTokens.violet),
                 ),
                 child: const Icon(Icons.play_arrow_rounded,
                     color: Colors.white, size: 24),
@@ -885,6 +998,7 @@ class _ScapetuneBanner extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -934,8 +1048,9 @@ class _WeeklyMoodReport extends StatelessWidget {
                   onTap: () {
                     final preset =
                         findMoodById(top[i].moodId) ?? moodPresets.first;
-                    Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => ResultsScreen(mood: preset)));
+                    Navigator.of(context).push(
+                      spectrumRoute(ResultsScreen(mood: preset)),
+                    );
                   },
                 ),
               ],
@@ -962,45 +1077,57 @@ class _MoodShareRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 88,
-              child: Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: DesignTokens.ink)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: share.fraction.clamp(0.05, 1.0),
-                  minHeight: 8,
-                  backgroundColor: DesignTokens.panelAlt,
-                  color: color,
+    final reduced = MotionTokens.reduced(context);
+    final targetFraction = share.fraction.clamp(0.05, 1.0);
+    return TactileScale(
+      pressedScale: 0.985,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 2),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 88,
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        color: DesignTokens.ink)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: targetFraction),
+                    duration: reduced
+                        ? Duration.zero
+                        : const Duration(milliseconds: 520),
+                    curve: MotionTokens.smoothOut,
+                    builder: (context, value, _) => LinearProgressIndicator(
+                      value: value,
+                      minHeight: 8,
+                      backgroundColor: DesignTokens.panelAlt,
+                      color: color,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Text('${(share.fraction * 100).round()}%',
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: DesignTokens.muted)),
-            const SizedBox(width: 2),
-            Icon(Icons.chevron_right_rounded,
-                size: 16, color: DesignTokens.muted),
-          ],
+              const SizedBox(width: 10),
+              Text('${(share.fraction * 100).round()}%',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: DesignTokens.muted)),
+              const SizedBox(width: 2),
+              Icon(Icons.chevron_right_rounded,
+                  size: 16, color: DesignTokens.muted),
+            ],
+          ),
         ),
       ),
     );
@@ -1062,57 +1189,90 @@ class _RecentPlayTile extends StatelessWidget {
     final text = AppText.of(context);
     return SizedBox(
       width: 132,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () {
-            final state = context.read<MoodTubeState>();
-            state.startPlayback(
-              entry.item,
-              queue: queue,
-              moodId: entry.moodId,
-              fullPlayer: true,
-            );
-            Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => PlayerScreen(
-                      item: entry.item,
-                      queue: queue,
-                      moodId: entry.moodId,
-                    )));
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: CachedNetworkImage(
-                    imageUrl: entry.item.thumbnailUrl,
-                    fit: BoxFit.cover,
-                    errorWidget: (_, __, ___) => const ThumbnailFallback(),
+      child: TactileScale(
+        pressedScale: 0.96,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () {
+              final state = context.read<MoodTubeState>();
+              state.startPlayback(
+                entry.item,
+                queue: queue,
+                moodId: entry.moodId,
+                fullPlayer: true,
+              );
+              Navigator.of(context).push(
+                spectrumRoute(
+                  PlayerScreen(
+                    item: entry.item,
+                    queue: queue,
+                    moodId: entry.moodId,
+                  ),
+                  vertical: true,
+                ),
+              );
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: AspectRatio(
+                    aspectRatio: 16 / 10,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CachedNetworkImage(
+                          imageUrl: entry.item.thumbnailUrl,
+                          fit: BoxFit.cover,
+                          errorWidget: (_, __, ___) =>
+                              const ThumbnailFallback(),
+                        ),
+                        Positioned(
+                          right: 6,
+                          bottom: 6,
+                          child: Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.56),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.65),
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 15,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(entry.item.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.2,
-                      fontWeight: FontWeight.w800,
-                      color: DesignTokens.ink)),
-              const SizedBox(height: 2),
-              Text(text.moodName(entry.moodId),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: DesignTokens.muted)),
-            ],
+                const SizedBox(height: 8),
+                Text(entry.item.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.2,
+                        fontWeight: FontWeight.w800,
+                        color: DesignTokens.ink)),
+                const SizedBox(height: 2),
+                Text(text.moodName(entry.moodId),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: DesignTokens.muted)),
+              ],
+            ),
           ),
         ),
       ),

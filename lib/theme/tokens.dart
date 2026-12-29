@@ -32,8 +32,29 @@ class DesignTokens {
       isDark ? const Color(0x16ffffff) : const Color(0x14000000);
   static Color get cardBorder =>
       isDark ? const Color(0x1effffff) : const Color(0x12000000);
+  static Color get glassSurface =>
+      isDark ? const Color(0xdc14141e) : const Color(0xe8ffffff);
+  static Color get glassBorder =>
+      isDark ? const Color(0x28ffffff) : const Color(0x16000000);
+  static Color get chipFill =>
+      isDark ? const Color(0xff1b1b26) : const Color(0xfff4f3ef);
+  static Color get chipSelectedFill =>
+      isDark ? const Color(0x2e8b5cf6) : const Color(0x1a8b5cf6);
+  static Color get chipSelectedBorder =>
+      isDark ? const Color(0x708b5cf6) : const Color(0x558b5cf6);
+  static Color get shimmerBase =>
+      isDark ? const Color(0xff1a1a26) : const Color(0xffeae8e2);
+  static Color get shimmerHighlight =>
+      isDark ? const Color(0xff262638) : const Color(0xfff5f4f0);
   static Color get cream =>
       isDark ? const Color(0xff1c1c28) : const Color(0xffffffff);
+
+  static const double radiusSm = 12;
+  static const double radiusMd = 16;
+  static const double radiusLg = 20;
+  static const double radiusXl = 24;
+  static const double radiusSheet = 32;
+  static const double radiusPill = 999;
 
   static const mint = Color(0xff36d399);
   static const peach = Color(0xffff8a56);
@@ -106,6 +127,41 @@ class DesignTokens {
             color: Color(0x33ff5e8a), blurRadius: 28, offset: Offset(0, 4)),
       ];
 
+  static List<BoxShadow> accentGlow(Color color) => [
+        BoxShadow(
+          color: color.withValues(alpha: isDark ? 0.34 : 0.24),
+          blurRadius: 20,
+          offset: const Offset(0, 8),
+        ),
+      ];
+
+  static BoxDecoration cardDecoration({
+    Color? color,
+    Color? borderColor,
+    double radius = radiusLg,
+    List<BoxShadow>? shadow,
+  }) {
+    return BoxDecoration(
+      color: color ?? panel,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: borderColor ?? cardBorder),
+      boxShadow: shadow ?? cardShadow,
+    );
+  }
+
+  static BoxDecoration glassDecoration({
+    double radius = 28,
+    Color? borderColor,
+    List<BoxShadow>? shadow,
+  }) {
+    return BoxDecoration(
+      color: glassSurface,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: borderColor ?? glassBorder),
+      boxShadow: shadow ?? softShadow,
+    );
+  }
+
   static Color moodColor(int index) => moodPalette[index % moodPalette.length];
 }
 
@@ -162,7 +218,9 @@ class SoftBackdrop extends StatelessWidget {
         ),
         child: TweenAnimationBuilder<Color?>(
           tween: ColorTween(end: tint ?? DesignTokens.violet),
-          duration: const Duration(milliseconds: 700),
+          duration: (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
+              ? Duration.zero
+              : const Duration(milliseconds: 560),
           curve: Curves.easeOutCubic,
           builder: (context, animatedTint, _) => CustomPaint(
             painter: _AuroraBackdropPainter(
@@ -196,23 +254,27 @@ class _AuroraBackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Restrained spectrum glows: just enough colour at the top corners to
-    // signal the brand, never loud enough to fight the content. The bottom
-    // bloom carries the mood tint.
+    // Restrained spectrum glows: quiet brand corners plus a mood-tinted
+    // ambient wash (YouTube Music 1311556708 + Moods Faster 1372240287) that
+    // visibly responds to the active mood without competing with content.
     if (dark) {
       _bloom(canvas, size, const Alignment(-0.95, -1.1), 0.85,
-          const [Color(0x2e5b8cff), Color(0x148b5cf6), Color(0x00000000)]);
+          const [Color(0x2a5b8cff), Color(0x128b5cf6), Color(0x00000000)]);
       _bloom(canvas, size, const Alignment(1.0, -0.9), 0.8,
-          const [Color(0x24ff5e8a), Color(0x0f8b5cf6), Color(0x00000000)]);
-      _bloom(canvas, size, const Alignment(0.2, 1.25), 0.9,
+          const [Color(0x20ff5e8a), Color(0x0e8b5cf6), Color(0x00000000)]);
+      _bloom(canvas, size, const Alignment(0.0, -0.35), 0.92,
+          [tint.withValues(alpha: 0.14), const Color(0x00000000)]);
+      _bloom(canvas, size, const Alignment(0.2, 1.2), 0.9,
           [tint.withValues(alpha: 0.13), const Color(0x00000000)]);
       return;
     }
     _bloom(canvas, size, const Alignment(-0.95, -1.1), 0.85,
-        const [Color(0x265b8cff), Color(0x108b5cf6), Color(0x00ffffff)]);
+        const [Color(0x225b8cff), Color(0x0f8b5cf6), Color(0x00ffffff)]);
     _bloom(canvas, size, const Alignment(1.0, -0.9), 0.8,
-        const [Color(0x1fff5e8a), Color(0x0c8b5cf6), Color(0x00ffffff)]);
-    _bloom(canvas, size, const Alignment(0.2, 1.25), 0.9,
+        const [Color(0x1bff5e8a), Color(0x0a8b5cf6), Color(0x00ffffff)]);
+    _bloom(canvas, size, const Alignment(0.0, -0.35), 0.88,
+        [tint.withValues(alpha: 0.11), const Color(0x00ffffff)]);
+    _bloom(canvas, size, const Alignment(0.2, 1.2), 0.9,
         [tint.withValues(alpha: 0.10), const Color(0x00ffffff)]);
   }
 

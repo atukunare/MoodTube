@@ -91,7 +91,7 @@ marketing/           Screenshots & store graphics
 
 ## Status
 
-Google Play **v0.3.7+9** (2026-08-28). Completeness polish + store listing rewrite. Production review in progress. See [CHANGELOG.md](CHANGELOG.md).
+Google Play **v0.4.0+12** (2026-12-29). Mood Spectrum × Open UI interaction & family-look upgrade across all screens. See [CHANGELOG.md](CHANGELOG.md).
 
 Privacy policy: [legitstudio.cc/moodtube/privacy](https://legitstudio.cc/moodtube/privacy)
 
