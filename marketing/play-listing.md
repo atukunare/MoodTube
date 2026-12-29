@@ -4,7 +4,7 @@ Package: `com.moodtube.app`
 Default language: English. Also fill Korean and Chinese (Simplified).
 Do not use emoji, ALL CAPS, "best"/"#1"/"free", or download CTAs in title or short description.
 
-**Status:** release artifacts built 2026-12-29 for **0.4.0+12** (`dist/MoodTube-v0.4.0+12-release.aab`, versionCode 12, 59.4MB) with en-US/ko-KR/zh-CN release notes ready for Play Console production upload (previous submitted: 0.3.9+11). Listing copy unchanged since 0.3.7.
+**Status:** uploaded and submitted for review 2026-12-29. Production **0.4.0+12** (`dist/MoodTube-v0.4.0+12-release.aab`, versionCode 12, 59.4MB, SHA-256 `792e8504...`) with en-US/ko-KR/zh-CN release notes is in review (`검토 중인 변경사항`, 100% rollout, 0 errors/0 warnings; previous live: `11 (0.3.9)` published 2026-12-25). Listing copy unchanged since 0.3.7.
 
 ---
 
