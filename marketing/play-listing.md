@@ -1,10 +1,10 @@
-# Google Play listing copy (2026-12-29)
+# Google Play listing copy (2026-12-31)
 
 Package: `com.moodtube.app`
 Default language: English. Also fill Korean and Chinese (Simplified).
 Do not use emoji, ALL CAPS, "best"/"#1"/"free", or download CTAs in title or short description.
 
-**Status:** uploaded and submitted for review 2026-12-29. Production **0.4.0+12** (`dist/MoodTube-v0.4.0+12-release.aab`, versionCode 12, 59.4MB, SHA-256 `792e8504...`) with en-US/ko-KR/zh-CN release notes is in review (`검토 중인 변경사항`, 100% rollout, 0 errors/0 warnings; previous live: `11 (0.3.9)` published 2026-12-25). Listing copy unchanged since 0.3.7.
+**Status:** submitted **0.4.1+13** (`dist/MoodTube-v0.4.1+13-release.aab`, versionCode 13, 59.3MB, SHA-256 `047247a8...`) + new LegitStudio family-look 512×512 store icon (`icon/moodtune_store_icon_512.png`, uploaded as `moodtube_icon_v041_512.png`) to Google Play Production (`검토 중인 변경사항`, 100% rollout, 0 errors/0 warnings; previous live `12 (0.4.0)` published 2026-12-30). Listing copy unchanged since 0.3.7.
 
 ---
 
@@ -74,31 +74,32 @@ Privacy policy: https://legitstudio.cc/moodtube/privacy
 隐私政策：https://legitstudio.cc/moodtube/privacy
 ```
 
-## Release notes / What's new (this version 0.4.0+12)
+## Release notes / What's new (this version 0.4.1+13)
 
 ### en-US
 
 ```
-Upgraded the Mood Spectrum interface and motion across every screen: frosted floating navigation dock with a sliding indicator, smoother mood dial scrubbing and spring snap, animated bookmarks, skeleton loading, and sliding controls in Settings. Respects reduced-motion accessibility settings.
+Introduced the new Mood Spectrum Dial app icon with adaptive light/dark launcher and Android 12+ splash screen support, alongside the upgraded Mood Spectrum interactions.
 ```
 
 ### ko-KR
 
 ```
-전 화면의 Mood Spectrum UI와 인터랙션을 업그레이드했습니다. 슬라이딩 인디케이터가 적용된 프로스트 플로팅 독, 더 부드러운 무드 다이얼 드래그·스프링 스냅, 스프링 북마크, 스켈레톤 로딩, 설정 슬라이딩 컨트롤을 추가했으며 동작 줄이기 접근성 설정을 지원합니다.
+새로운 Mood Spectrum 무드 다이얼 앱 아이콘(안드로이드 라이트/다크 어댑티브 아이콘 및 Android 12+ 스플래시 화면 지원)을 적용했습니다.
 ```
 
 ### zh-CN
 
 ```
-全面升级了 Mood Spectrum 界面与交互动效：新增带滑动指示器的磨砂悬浮导航栏、更顺滑的心情转盘拖动与弹性吸附、书签弹跳反馈、骨架屏加载以及设置页滑动分段控件，并完整支持减弱动态效果无障碍设置。
+启用全新 Mood Spectrum 心情转盘应用图标，支持 Android 浅色/深色自适应图标及 Android 12+ 启动页。
 ```
 
 ## Play Console upload notes
 
-- AAB: `dist/MoodTube-v0.4.0+12-release.aab`
-- APK: `dist/MoodTube-v0.4.0+12-release.apk`
-- Track: Production (same as v0.3.9). Do not create a new app.
-- Paste release notes on the 0.4.0+12 production release (en-US, ko-KR, zh-CN).
+- Store Icon (512×512): `icon/moodtune_store_icon_512.png`
+- AAB: `dist/MoodTube-v0.4.1+13-release.aab`
+- APK: `dist/MoodTube-v0.4.1+13-release.apk`
+- Track: Production. Do not create a new app.
+- Update the Main store listing app icon (512×512) and paste release notes on the 0.4.1+13 production release (en-US, ko-KR, zh-CN).
 - Do not change screenshots, feature graphic, or Data safety in this pass unless the console blocks the release.
 - After upload, submit for review if the console offers it. Do not publish to a new country. Do not change the package name.

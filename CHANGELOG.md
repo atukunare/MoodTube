@@ -4,6 +4,15 @@ MoodTube 프로젝트의 최초 알파 빌드부터 구글 플레이스토어 �
 
 ---
 
+## [0.4.1+13] - 2026-12-31 (LegitStudio 패밀리룩 Mood Spectrum 다이얼 앱 아이콘 · 라이트/다크 어댑티브 & 스플래시 전면 교체)
+### 변경 사항
+*   **패밀리룩 정밀 기기 궤도 × Mood Spectrum 다이얼 아이콘 리디자인**: Stillline · Unzee · 오늘사주와 통일된 LegitStudio 기하학 궤도 문법(Warm Paper `#F8F5EE` 라이트 / Midnight Ink `#12131A` 다크, 8분할 정밀 눈금 외곽 다이얼, 12시 다이아몬드 포인터, 점선 내부 궤도)에 MoodTube 고유의 4색 5노드 Mood Spectrum 다이얼·중앙 재생 디스크·5바 이퀄라이저를 결합해 전 해상도 아이콘을 재생성했습니다(`icon/moodtune_store_icon_512.png`, `moodtune_icon_centered_master_2048.png`, `moodtune_icon_dark_512.png`, `web/favicon.png`, `web/icons/`).
+*   **Android Adaptive 라이트/다크 런처 & Android 12+ 스플래시 정비**: `values/colors.xml`(`#FFF8F5EE`)·`values-night/colors.xml`(`#FF12131A`)와 `drawable`/`drawable-night/ic_launcher_foreground.png`(432×432 안전영역 투명 전경)로 시스템 테마 반응형 어댑티브 아이콘을 구성하고, 기존 `drawable/ic_launcher.xml` 구형 노란 플레이박스 플레이스홀더를 `@drawable/ic_launcher_foreground` 인셋으로 교체해 Android 12+ 스플래시와 프리-12 스플래시(`splash_logo.png`, `splash_gradient.xml` 라이트/다크)를 일괄 통일했습니다. 구버전 불투명 `mipmap-*/ic_launcher_foreground.png` 및 `drawable/ic_launcher_background.xml`은 정리했습니다.
+*   **검증**: `flutter analyze` **0 issues**, `flutter test` **26/26 통과**.
+*   **릴리즈 산출물 & Play 상태**: `dist/MoodTube-v0.4.1+13-release.apk`(58.4MB, SHA-256 `4e8c0e91...`), `dist/MoodTube-v0.4.1+13-release.aab`(59.3MB, `59,321,884 bytes`, SHA-256 `047247a8...`) 빌드 완료. 2026-12-31 Play Console 기본 스토어 등록정보 512×512 앱 아이콘 교체(`moodtube_icon_v041_512.png`, `56,634 bytes`, SHA-256 `3d30225f...`) 및 프로덕션 트랙 `13 (0.4.1)` 전체 출시(100%)·en-US/ko-KR/zh-CN 출시 노트 검토 제출 완료(`검토 중인 변경사항`, 차단 오류 0건·경고 0건, 직전 라이브 `12 (0.4.0)` 2026-12-30 게시).
+
+---
+
 ## [0.4.0+12] - 2026-12-29 (Mood Spectrum × Open UI 전 화면 패밀리룩·인터랙션 업그레이드)
 ### 변경 사항
 *   **디자인 토큰 & 모션 프리미티브 통합**: `DesignTokens`에 프로스트 글래스 크롬(`glassSurface`/`glassBorder`), 칩·스켈레톤·라운드 토큰과 `cardDecoration`/`glassDecoration`/`accentGlow`를 추가하고, `21ar/open-ui` 레퍼런스(YouTube Music `1311556708`, Apple Music `1352194170`/`1397339491`/`1889105194`, Family `1975833472`/`1138593296`/`1284269262`, Insight Timer `1427893408`, Moods Faster `1372240287`, Endel `1955223137`, Airbnb `1382587954`, Cosmos `1463945321`)를 반영한 `lib/widgets/motion.dart`(`TactileScale`, `SpringBookmarkButton`, `StaggeredReveal`, `SlidingSegmentedControl`, `SpectrumButton`, `MoodSkeletonCard`, `spectrumRoute`)를 구축했습니다. 모든 모션은 `MediaQuery.disableAnimations`(동작 줄이기)을 준수하며 AdMob 네이티브 광고 색상도 Mood Spectrum 표면 토큰과 일치시켰습니다.

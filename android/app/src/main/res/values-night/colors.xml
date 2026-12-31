@@ -1,0 +1,5 @@
+<resources>
+    <!-- MoodTube Midnight Ink (#12131A) -->
+    <color name="ic_launcher_background">#FF12131A</color>
+    <color name="splash_background">#FF12131A</color>
+</resources>
